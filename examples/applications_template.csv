@@ -1,0 +1,2 @@
+company_name,job_role,applied_date,location,stipend,currency,application_platform,required_skills,notes
+Example Company,Software Intern,2026-12-19,Pune,15000,INR,Campus,"[""Python"",""SQL""]",Sample row - replace before importing

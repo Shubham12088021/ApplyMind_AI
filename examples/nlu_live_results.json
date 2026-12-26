@@ -1,0 +1,25 @@
+{
+  "mode": "live",
+  "model": "qwen2.5:3b",
+  "reference": "2026-12-20",
+  "count": 60,
+  "intent_accuracy": 1.0,
+  "slot_precision": 1.0,
+  "slot_recall": 1.0,
+  "slot_f1": 1.0,
+  "tp": 108,
+  "fp": 0,
+  "fn": 0,
+  "final_json_validity": 1.0,
+  "mean_seconds": 0.8392694316668591,
+  "methods": {
+    "rules": 55,
+    "ollama+rules": 3,
+    "rules-fallback": 2
+  },
+  "model_calls": 7,
+  "model_draft_validity": 1.0,
+  "valid_final_model_drafts": 5,
+  "correct_raw_model_intents": 5,
+  "failures": []
+}

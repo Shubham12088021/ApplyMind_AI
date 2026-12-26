@@ -1,0 +1,649 @@
+{
+  "applications": [
+    {
+      "id": 1,
+      "company_name": "Cedar Loom",
+      "job_role": "Generative AI Engineer",
+      "job_description": "Build generative AI assistants that draft support replies using instruction-tuned language models. Evaluate generated responses for grounding.",
+      "required_skills": [
+        "Generative AI",
+        "large language models"
+      ]
+    },
+    {
+      "id": 2,
+      "company_name": "Lantern Desk",
+      "job_role": "Conversation Designer",
+      "job_description": "Design chatbot conversations and fallback flows for a customer support assistant. Test dialogue quality with support agents.",
+      "required_skills": [
+        "chatbot development",
+        "dialogue design"
+      ]
+    },
+    {
+      "id": 3,
+      "company_name": "Moss Circuit",
+      "job_role": "Computer Vision Engineer",
+      "job_description": "Develop computer vision models for spotting manufacturing defects in camera images. Annotate image datasets and evaluate object detection.",
+      "required_skills": [
+        "computer vision",
+        "object detection"
+      ],
+      "interview_feedback": "Panel discussed labeling quality for visual defects."
+    },
+    {
+      "id": 4,
+      "company_name": "Granite Bridge",
+      "job_role": "Backend Engineer",
+      "job_description": "Build Python and FastAPI backend services. Design REST endpoints around PostgreSQL transactions and instrument slow requests.",
+      "required_skills": [
+        "Python",
+        "FastAPI",
+        "backend development"
+      ],
+      "responsibilities": "Own Python API releases and monitor FastAPI endpoints."
+    },
+    {
+      "id": 5,
+      "company_name": "Cloud Thistle",
+      "job_role": "ML Engineer",
+      "job_description": "Train supervised machine learning models to predict subscription churn. Monitor feature drift and compare classification metrics.",
+      "required_skills": [
+        "machine learning",
+        "classification"
+      ]
+    },
+    {
+      "id": 6,
+      "company_name": "Copper Fjord",
+      "job_role": "Data Engineer",
+      "job_description": "Create batch data pipelines in Apache Spark and Airflow. Maintain warehouse tables and repair late ETL runs.",
+      "required_skills": [
+        "Apache Spark",
+        "Airflow",
+        "ETL"
+      ]
+    },
+    {
+      "id": 7,
+      "company_name": "Oak Ledger",
+      "job_role": "Junior Accountant",
+      "job_description": "Reconcile general ledger entries, check invoices and prepare quarterly financial statements.",
+      "required_skills": [
+        "bookkeeping",
+        "financial reporting"
+      ]
+    },
+    {
+      "id": 8,
+      "company_name": "Juniper Field",
+      "job_role": "Landscape Designer",
+      "job_description": "Plan drought tolerant gardens and specify native plants for public parks. Draw irrigation layouts for neighborhood landscapes.",
+      "required_skills": [
+        "landscape design",
+        "irrigation"
+      ],
+      "notes": "Bring a portfolio of planting plans."
+    },
+    {
+      "id": 9,
+      "company_name": "Prism Harbor",
+      "job_role": "Robotics Perception Engineer",
+      "job_description": "Use computer vision and stereo cameras for robot navigation. Calibrate cameras and segment obstacles in warehouse scenes.",
+      "required_skills": [
+        "computer vision",
+        "camera calibration"
+      ]
+    },
+    {
+      "id": 10,
+      "company_name": "Echo Quill",
+      "job_role": "NLP Engineer",
+      "job_description": "Use generative AI and retrieval to build chatbot answers backed by product manuals. Evaluate conversational responses using human feedback.",
+      "required_skills": [
+        "chatbot development",
+        "generative AI"
+      ]
+    },
+    {
+      "id": 11,
+      "company_name": "Birch Relay",
+      "job_role": "API Developer",
+      "job_description": "Maintain Python and FastAPI endpoints for parcel tracking. Test backend database migrations and asynchronous API handlers.",
+      "required_skills": [
+        "backend development",
+        "FastAPI",
+        "Python"
+      ]
+    },
+    {
+      "id": 12,
+      "company_name": "Indigo Mill",
+      "job_role": "Frontend Engineer",
+      "job_description": "Implement accessible React components for a web design system. Test keyboard navigation and responsive layouts.",
+      "required_skills": [
+        "React",
+        "accessibility"
+      ]
+    },
+    {
+      "id": 13,
+      "company_name": "Maple Rail",
+      "job_role": "Demand Scientist",
+      "job_description": "Build forecasting models for retail demand. Apply machine learning to seasonal time series and compare forecast errors.",
+      "required_skills": [
+        "time series",
+        "machine learning",
+        "forecasting"
+      ]
+    },
+    {
+      "id": 14,
+      "company_name": "Clear Summit",
+      "job_role": "Site Reliability Engineer",
+      "job_description": "Operate Kubernetes services on call and define service level objectives. Debug container deployments and alerting rules.",
+      "required_skills": [
+        "Kubernetes",
+        "observability"
+      ]
+    },
+    {
+      "id": 15,
+      "company_name": "Lime Studio",
+      "job_role": "UX Researcher",
+      "job_description": "Interview product users, run usability studies and synthesize findings for mobile designers.",
+      "required_skills": [
+        "user interviews",
+        "usability testing"
+      ]
+    },
+    {
+      "id": 16,
+      "company_name": "Dune Cart",
+      "job_role": "Logistics Planner",
+      "job_description": "Optimize delivery routes and schedule warehouse shipments. Coordinate last-mile fleet capacity.",
+      "required_skills": [
+        "route planning",
+        "supply chain"
+      ]
+    },
+    {
+      "id": 17,
+      "company_name": "Twill Frame",
+      "job_role": "Mobile Engineer",
+      "job_description": "Ship Android applications with Kotlin and Jetpack Compose. Profile mobile UI performance.",
+      "required_skills": [
+        "Android",
+        "Kotlin"
+      ]
+    },
+    {
+      "id": 18,
+      "company_name": "Tern Forge",
+      "job_role": "Embedded Engineer",
+      "job_description": "Write C++ firmware for microcontrollers and debug real-time sensor interfaces over SPI and I2C.",
+      "required_skills": [
+        "embedded firmware",
+        "C++",
+        "microcontrollers"
+      ],
+      "eligibility_criteria": "Experience reading microcontroller schematics is required."
+    },
+    {
+      "id": 19,
+      "company_name": "Silver Basin",
+      "job_role": "Hydrologist",
+      "job_description": "Model watershed runoff using rainfall observations. Map flood risk and monitor streamflow in river basins.",
+      "required_skills": [
+        "hydrology",
+        "flood mapping"
+      ]
+    },
+    {
+      "id": 20,
+      "company_name": "Amber Leaf",
+      "job_role": "Technical Writer",
+      "job_description": "Write developer tutorials, maintain API reference documentation and edit onboarding guides.",
+      "required_skills": [
+        "technical writing",
+        "developer documentation"
+      ]
+    },
+    {
+      "id": 21,
+      "company_name": "Cobalt Ring",
+      "job_role": "Quality Engineer",
+      "job_description": "Automate browser regression tests with Playwright. Investigate flaky end-to-end tests in CI.",
+      "required_skills": [
+        "Playwright",
+        "test automation"
+      ]
+    },
+    {
+      "id": 22,
+      "company_name": "Pine Mirror",
+      "job_role": "Speech Engineer",
+      "job_description": "Train speech recognition systems to transcribe audio. Measure word error rate on noisy recordings.",
+      "required_skills": [
+        "speech recognition",
+        "audio transcription"
+      ]
+    },
+    {
+      "id": 23,
+      "company_name": "Opal Port",
+      "job_role": "Database Administrator",
+      "job_description": "Tune PostgreSQL indexes, rehearse backups and plan database replication and disaster recovery.",
+      "required_skills": [
+        "PostgreSQL",
+        "backup restoration"
+      ]
+    },
+    {
+      "id": 24,
+      "company_name": "Lark Alloy",
+      "job_role": "Mechanical Engineer",
+      "job_description": "Create mechanical CAD assemblies in SolidWorks and validate tolerance stacks for production tooling.",
+      "required_skills": [
+        "SolidWorks",
+        "mechanical design"
+      ]
+    },
+    {
+      "id": 25,
+      "company_name": "Wren Table",
+      "job_role": "Food Scientist",
+      "job_description": "Develop shelf-stable snack formulations. Run sensory tasting panels and compare food texture.",
+      "required_skills": [
+        "sensory evaluation",
+        "food formulation"
+      ]
+    },
+    {
+      "id": 26,
+      "company_name": "Reed Beacon",
+      "job_role": "Energy Analyst",
+      "job_description": "Forecast photovoltaic generation from solar irradiance. Compare solar panel output to energy yield estimates.",
+      "required_skills": [
+        "solar energy",
+        "photovoltaics"
+      ]
+    },
+    {
+      "id": 27,
+      "company_name": "Frost Page",
+      "job_role": "Localization Editor",
+      "job_description": "Translate interface copy into Spanish and manage localization glossaries for international releases.",
+      "required_skills": [
+        "Spanish translation",
+        "localization"
+      ]
+    },
+    {
+      "id": 28,
+      "company_name": "Saffron Bay",
+      "job_role": "Financial Analyst",
+      "job_description": "Build discounted cash flow models and evaluate investment budgets. Explain valuation assumptions to finance.",
+      "required_skills": [
+        "financial valuation",
+        "discounted cash flow"
+      ]
+    },
+    {
+      "id": 29,
+      "company_name": "Elm Loom",
+      "job_role": "Product Analyst",
+      "job_description": "Analyze A/B experiments and measure conversion funnels for checkout flows. Explain significance and sample sizes.",
+      "required_skills": [
+        "A/B testing",
+        "product analytics"
+      ]
+    },
+    {
+      "id": 30,
+      "company_name": "Blue Meadow",
+      "job_role": "Backend Developer",
+      "job_description": "Build backend services in Go using gRPC. Improve server throughput and optimize retries between services.",
+      "required_skills": [
+        "Go",
+        "gRPC",
+        "backend development"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query": "Which jobs require Generative AI?",
+      "relevant": [
+        1,
+        10
+      ]
+    },
+    {
+      "query": "Which companies involve computer vision?",
+      "relevant": [
+        3,
+        9
+      ]
+    },
+    {
+      "query": "Which roles require Python and FastAPI?",
+      "relevant": [
+        4,
+        11
+      ]
+    },
+    {
+      "query": "Which applications involve chatbot development?",
+      "relevant": [
+        2,
+        10,
+        1
+      ]
+    },
+    {
+      "query": "Which companies require backend development?",
+      "relevant": [
+        4,
+        11,
+        30
+      ]
+    },
+    {
+      "query": "Which roles involve machine learning?",
+      "relevant": [
+        3,
+        5,
+        9,
+        13,
+        22,
+        1,
+        10
+      ]
+    },
+    {
+      "query": "Customer service bots that handle conversations",
+      "relevant": [
+        1,
+        2,
+        10
+      ]
+    },
+    {
+      "query": "Generating answers grounded in manuals",
+      "relevant": [
+        10,
+        1
+      ]
+    },
+    {
+      "query": "Camera-based inspection of faulty products",
+      "relevant": [
+        3
+      ]
+    },
+    {
+      "query": "Obstacle segmentation for warehouse robots",
+      "relevant": [
+        9
+      ]
+    },
+    {
+      "query": "Handling parcel tracking requests over HTTP",
+      "relevant": [
+        11
+      ]
+    },
+    {
+      "query": "Predict customers likely to cancel subscriptions",
+      "relevant": [
+        5
+      ]
+    },
+    {
+      "query": "Scheduling warehouse ETL jobs",
+      "relevant": [
+        6
+      ]
+    },
+    {
+      "query": "Reconciliation and accounting ledgers",
+      "relevant": [
+        7
+      ]
+    },
+    {
+      "query": "Designing gardens that need little water",
+      "relevant": [
+        8
+      ]
+    },
+    {
+      "query": "Interfaces usable with a keyboard",
+      "relevant": [
+        12
+      ]
+    },
+    {
+      "query": "Predict seasonal retail sales",
+      "relevant": [
+        13
+      ]
+    },
+    {
+      "query": "On-call Kubernetes and reliability targets",
+      "relevant": [
+        14
+      ]
+    },
+    {
+      "query": "Watching participants try a mobile product",
+      "relevant": [
+        15
+      ]
+    },
+    {
+      "query": "Planning delivery vehicle routes",
+      "relevant": [
+        16
+      ]
+    },
+    {
+      "query": "Building native Kotlin Android screens",
+      "relevant": [
+        17
+      ]
+    },
+    {
+      "query": "Programming microcontrollers in C++",
+      "relevant": [
+        18
+      ]
+    },
+    {
+      "query": "Mapping floods after heavy rain",
+      "relevant": [
+        19
+      ]
+    },
+    {
+      "query": "Editing programming guides for developers",
+      "relevant": [
+        20
+      ]
+    },
+    {
+      "query": "Playwright browser regression testing",
+      "relevant": [
+        21
+      ]
+    },
+    {
+      "query": "Convert voice recordings to written words",
+      "relevant": [
+        22
+      ]
+    },
+    {
+      "query": "Restore PostgreSQL backups after outages",
+      "relevant": [
+        23
+      ]
+    },
+    {
+      "query": "Mechanical part tolerances and CAD",
+      "relevant": [
+        24
+      ]
+    },
+    {
+      "query": "Tasting panels for new snack recipes",
+      "relevant": [
+        25
+      ]
+    },
+    {
+      "query": "Estimating electricity from sunlight",
+      "relevant": [
+        26
+      ]
+    },
+    {
+      "query": "Translate software buttons to Spanish",
+      "relevant": [
+        27
+      ]
+    },
+    {
+      "query": "Discount cash flows to value investments",
+      "relevant": [
+        28
+      ]
+    },
+    {
+      "query": "Analyze checkout experiments",
+      "relevant": [
+        29
+      ]
+    },
+    {
+      "query": "Backend microservices with gRPC and Go",
+      "relevant": [
+        30
+      ]
+    },
+    {
+      "query": "Training an image detector",
+      "relevant": [
+        3,
+        9
+      ]
+    },
+    {
+      "query": "Design a fallback when a chatbot cannot answer",
+      "relevant": [
+        2
+      ]
+    },
+    {
+      "query": "Investigate delayed Spark workflows",
+      "relevant": [
+        6
+      ]
+    },
+    {
+      "query": "Estimate sales using historical time series",
+      "relevant": [
+        13
+      ]
+    },
+    {
+      "query": "Investigating flaky browser tests",
+      "relevant": [
+        21
+      ]
+    },
+    {
+      "query": "Evaluating transcription errors in noisy speech",
+      "relevant": [
+        22
+      ]
+    },
+    {
+      "query": "Troubleshoot SPI on a real time device",
+      "relevant": [
+        18
+      ]
+    },
+    {
+      "query": "Consumer research through usability interviews",
+      "relevant": [
+        15
+      ]
+    },
+    {
+      "query": "Calculate whether a checkout variant improved conversion",
+      "relevant": [
+        29
+      ]
+    },
+    {
+      "query": "Review photovoltaic energy yields",
+      "relevant": [
+        26
+      ]
+    },
+    {
+      "query": "Write and edit an API reference",
+      "relevant": [
+        20
+      ]
+    },
+    {
+      "query": "Tune server to server retries in Go",
+      "relevant": [
+        30
+      ]
+    },
+    {
+      "query": "Who teaches classical ballet?",
+      "relevant": []
+    },
+    {
+      "query": "Which jobs restore Renaissance paintings?",
+      "relevant": []
+    },
+    {
+      "query": "Care for patients during dental surgery",
+      "relevant": []
+    },
+    {
+      "query": "Repair grand piano keys and strings",
+      "relevant": []
+    },
+    {
+      "query": "Coach a competitive swimming team",
+      "relevant": []
+    },
+    {
+      "query": "Train horses for dressage competitions",
+      "relevant": []
+    },
+    {
+      "query": "Create pottery on a ceramic wheel",
+      "relevant": []
+    },
+    {
+      "query": "Operate a commercial passenger aircraft",
+      "relevant": []
+    },
+    {
+      "query": "Excavate an ancient archaeological site",
+      "relevant": []
+    },
+    {
+      "query": "Prepare wedding bouquets as a florist",
+      "relevant": []
+    }
+  ]
+}

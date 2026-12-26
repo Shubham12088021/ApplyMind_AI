@@ -1,0 +1,60 @@
+{"id":"English-1","group":"English","text":"I applied to Google today.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Google","entities.applied_date":"2026-12-20","entities.application_status":"Applied"},"clarify":false}
+{"id":"English-2","group":"English","text":"Applied at Amazon yesterday.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Amazon","entities.applied_date":"2026-12-19","entities.application_status":"Applied"},"clarify":false}
+{"id":"English-3","group":"English","text":"When did I apply to Adobe?","intent":"SEARCH_APPLICATION","slots":{"entities.company_name":"Adobe","requested_field":"applied_date"},"clarify":false}
+{"id":"English-4","group":"English","text":"List applications from last week.","intent":"LIST_APPLICATIONS","slots":{"filters.date_from":"2026-12-07","filters.date_to":"2026-12-13"},"clarify":false}
+{"id":"English-5","group":"English","text":"Show all reminders.","intent":"LIST_REMINDERS","slots":{},"clarify":false}
+{"id":"English-6","group":"English","text":"How many applications this month?","intent":"GET_ANALYTICS","slots":{"filters.date_from":"2026-12-01","filters.date_to":"2026-12-20"},"clarify":false}
+{"id":"English-7","group":"English","text":"Delete application #19.","intent":"DELETE_APPLICATION","slots":{"entities.application_id":19},"clarify":false}
+{"id":"English-8","group":"English","text":"Google sent an offer letter.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Google","updates.application_status":"Offered"},"clarify":false}
+{"id":"English-9","group":"English","text":"Show my Amazon application history.","intent":"GET_APPLICATION_HISTORY","slots":{"entities.company_name":"Amazon"},"clarify":false}
+{"id":"English-10","group":"English","text":"Which applications require computer vision?","intent":"SEARCH_JOB_DESCRIPTION","slots":{"entities.required_skills":["computer vision"]},"clarify":false}
+{"id":"English-11","group":"English","text":"What is a technical interview?","intent":"GENERAL_CONVERSATION","slots":{},"clarify":false}
+{"id":"English-12","group":"English","text":"Update Adobe stipend to 50K.","intent":"UPDATE_APPLICATION","slots":{"filters.company_name":"Adobe","updates.stipend":"50000"},"clarify":false}
+{"id":"English-13","group":"English","text":"Remind me about Google tomorrow at 10:30 AM.","intent":"ADD_REMINDER","slots":{"entities.company_name":"Google","entities.reminder_date":"2026-12-21","entities.reminder_time":"10:30:00"},"clarify":false}
+{"id":"English-14","group":"English","text":"List applications from 2026-12-01 to 2026-12-15.","intent":"LIST_APPLICATIONS","slots":{"filters.date_from":"2026-12-01","filters.date_to":"2026-12-15"},"clarify":false}
+{"id":"English-15","group":"English","text":"I sent my résumé over to Lattice Works yesterday.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Lattice Works","entities.applied_date":"2026-12-19","entities.application_status":"Applied"},"clarify":false}
+{"id":"Hindi-1","group":"Hindi","text":"आज मैंने गूगल में आवेदन किया।","intent":"ADD_APPLICATION","slots":{"entities.company_name":"गूगल","entities.applied_date":"2026-12-20","entities.application_status":"Applied"},"clarify":false}
+{"id":"Hindi-2","group":"Hindi","text":"कल मैंने अमेज़न में आवेदन किया था।","intent":"ADD_APPLICATION","slots":{"entities.company_name":"अमेज़न","entities.applied_date":"2026-12-19","entities.application_status":"Applied"},"clarify":false}
+{"id":"Hindi-3","group":"Hindi","text":"मेरे सारे आवेदन दिखाओ।","intent":"LIST_APPLICATIONS","slots":{},"clarify":false}
+{"id":"Hindi-4","group":"Hindi","text":"इस महीने कितने आवेदन किए?","intent":"GET_ANALYTICS","slots":{"filters.date_from":"2026-12-01","filters.date_to":"2026-12-20"},"clarify":false}
+{"id":"Hindi-5","group":"Hindi","text":"एडोबी में कब आवेदन किया था?","intent":"SEARCH_APPLICATION","slots":{"entities.company_name":"एडोबी","requested_field":"applied_date"},"clarify":false}
+{"id":"Hindi-6","group":"Hindi","text":"गूगल का आवेदन हटा दो।","intent":"DELETE_APPLICATION","slots":{"entities.company_name":"गूगल"},"clarify":false}
+{"id":"Hindi-7","group":"Hindi","text":"मेरे रिमाइंडर दिखाओ।","intent":"LIST_REMINDERS","slots":{},"clarify":false}
+{"id":"Hindi-8","group":"Hindi","text":"गूगल के आवेदन का इतिहास दिखाओ।","intent":"GET_APPLICATION_HISTORY","slots":{"entities.company_name":"गूगल"},"clarify":false}
+{"id":"Hindi-9","group":"Hindi","text":"कल अमेज़न का इंटरव्यू है।","intent":"UPDATE_STATUS","slots":{"filters.company_name":"अमेज़न","updates.application_status":"Interview Scheduled","updates.interview_date":"2026-12-21"},"clarify":false}
+{"id":"Hindi-10","group":"Hindi","text":"एडोबी का स्टाइपेंड कितना है?","intent":"SEARCH_APPLICATION","slots":{"entities.company_name":"एडोबी","requested_field":"stipend"},"clarify":false}
+{"id":"Hindi-11","group":"Hindi","text":"पिछले महीने के आवेदन दिखाओ।","intent":"LIST_APPLICATIONS","slots":{"filters.date_from":"2026-11-01","filters.date_to":"2026-11-30"},"clarify":false}
+{"id":"Hindi-12","group":"Hindi","text":"मशीन लर्निंग समझाओ।","intent":"GENERAL_CONVERSATION","slots":{},"clarify":false}
+{"id":"Hindi-13","group":"Hindi","text":"कल गूगल के लिए रिमाइंडर लगाओ।","intent":"ADD_REMINDER","slots":{"entities.company_name":"गूगल","entities.reminder_date":"2026-12-21"},"clarify":false}
+{"id":"Hindi-14","group":"Hindi","text":"गूगल में आवेदन नहीं किया।","intent":"UNKNOWN","slots":{},"clarify":true}
+{"id":"Hindi-15","group":"Hindi","text":"मुझे बताओ किन भूमिकाओं में Python चाहिए।","intent":"SEARCH_JOB_DESCRIPTION","slots":{"entities.required_skills":["Python"]},"clarify":false}
+{"id":"Hinglish-1","group":"Hinglish","text":"Aaj maine Infosys me apply kiya.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Infosys","entities.applied_date":"2026-12-20","entities.application_status":"Applied"},"clarify":false}
+{"id":"Hinglish-2","group":"Hinglish","text":"Kal TCS mein software engineer ka form bhara.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"TCS","entities.applied_date":"2026-12-19","entities.application_status":"Applied","entities.job_role":"software engineer"},"clarify":false}
+{"id":"Hinglish-3","group":"Hinglish","text":"Google ka rejection aa gaya.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Google","updates.application_status":"Rejected"},"clarify":false}
+{"id":"Hinglish-4","group":"Hinglish","text":"Amazon ka interview kal hai.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Amazon","updates.application_status":"Interview Scheduled","updates.interview_date":"2026-12-21"},"clarify":false}
+{"id":"Hinglish-5","group":"Hinglish","text":"Microsoft ka stipend kitna tha?","intent":"SEARCH_APPLICATION","slots":{"entities.company_name":"Microsoft","requested_field":"stipend"},"clarify":false}
+{"id":"Hinglish-6","group":"Hinglish","text":"Last month kitni applications submit ki?","intent":"GET_ANALYTICS","slots":{"filters.date_from":"2026-11-01","filters.date_to":"2026-11-30"},"clarify":false}
+{"id":"Hinglish-7","group":"Hinglish","text":"Pune mein konsi jobs apply ki hain?","intent":"LIST_APPLICATIONS","slots":{"filters.location":"Pune"},"clarify":false}
+{"id":"Hinglish-8","group":"Hinglish","text":"30k se jyada stipend wali companies dikhao.","intent":"LIST_APPLICATIONS","slots":{"filters.min_stipend":"30000","filters.stipend_comparison":"gt"},"clarify":false}
+{"id":"Hinglish-9","group":"Hinglish","text":"Adobe ki application delete kar do.","intent":"DELETE_APPLICATION","slots":{"entities.company_name":"Adobe"},"clarify":false}
+{"id":"Hinglish-10","group":"Hinglish","text":"Amazon ka stipend 25k se 40k kar do.","intent":"UPDATE_APPLICATION","slots":{"filters.company_name":"Amazon","filters.stipend":"25000","updates.stipend":"40000"},"clarify":false}
+{"id":"Hinglish-11","group":"Hinglish","text":"Saari applications dikhao.","intent":"LIST_APPLICATIONS","slots":{},"clarify":false}
+{"id":"Hinglish-12","group":"Hinglish","text":"Microsoft shortlist ho gaya.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Microsoft","updates.application_status":"Shortlisted"},"clarify":false}
+{"id":"Hinglish-13","group":"Hinglish","text":"Adobe ka OA aa gaya.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Adobe","updates.application_status":"OA Scheduled"},"clarify":false}
+{"id":"Hinglish-14","group":"Hinglish","text":"Aaj maine Google mein SDE Intern ke liye LinkedIn se apply kiya, stipend 50k hai.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Google","entities.applied_date":"2026-12-20","entities.application_status":"Applied","entities.job_role":"SDE Intern","entities.employment_type":"Internship","entities.application_platform":"LinkedIn","entities.stipend":"50000"},"clarify":false}
+{"id":"Hinglish-15","group":"Hinglish","text":"Pichle hafte ki applications dikhao.","intent":"LIST_APPLICATIONS","slots":{"filters.date_from":"2026-12-07","filters.date_to":"2026-12-13"},"clarify":false}
+{"id":"Hinglish-16","group":"Hinglish","text":"Amazon wali job ki history dikhao.","intent":"GET_APPLICATION_HISTORY","slots":{"entities.company_name":"Amazon"},"clarify":false}
+{"id":"Hinglish-17","group":"Hinglish","text":"Kal Google interview ka reminder laga dena.","intent":"ADD_REMINDER","slots":{"entities.company_name":"Google","entities.reminder_date":"2026-12-21"},"clarify":false}
+{"id":"Hinglish-18","group":"Hinglish","text":"Parso Adobe interview hai.","intent":"UPDATE_STATUS","slots":{"filters.company_name":"Adobe","updates.application_status":"Interview Scheduled","updates.interview_date":"2026-12-22"},"clarify":false}
+{"id":"Hinglish-19","group":"Hinglish","text":"Google ko mera resume pahunch gaya, aaj candidature bheji.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Google","entities.applied_date":"2026-12-20","entities.application_status":"Applied"},"clarify":false}
+{"id":"Hinglish-20","group":"Hinglish","text":"Mujhe interview prep samjhao.","intent":"GENERAL_CONVERSATION","slots":{},"clarify":false}
+{"id":"Difficult-1","group":"Difficult","text":"Uska stipend kitna hai?","intent":"SEARCH_APPLICATION","slots":{"context_reference":"previous_application","requested_field":"stipend"},"clarify":true}
+{"id":"Difficult-2","group":"Difficult","text":"Aaj maine apply kiya","intent":"ADD_APPLICATION","slots":{"entities.application_status":"Applied","entities.applied_date":"2026-12-20"},"clarify":true}
+{"id":"Difficult-3","group":"Difficult","text":"Maine Google mein apply nahi kiya.","intent":"UNKNOWN","slots":{},"clarify":true}
+{"id":"Difficult-4","group":"Difficult","text":"Kal Amazon mein apply karunga.","intent":"UNKNOWN","slots":{},"clarify":true}
+{"id":"Difficult-5","group":"Difficult","text":"Agar main Microsoft mein apply karu toh?","intent":"UNKNOWN","slots":{},"clarify":true}
+{"id":"Difficult-6","group":"Difficult","text":"Google mein apply kiya tha ya nahi?","intent":"SEARCH_APPLICATION","slots":{"entities.company_name":"Google"},"clarify":false}
+{"id":"Difficult-7","group":"Difficult","text":"Aaj maine Google, Amazon aur Microsoft mein apply kiya.","intent":"ADD_APPLICATION","slots":{"company_candidates":["Google","Amazon","Microsoft"],"entities.application_status":"Applied","entities.applied_date":"2026-12-20"},"clarify":true}
+{"id":"Difficult-8","group":"Difficult","text":"Kal?","intent":"UNKNOWN","slots":{},"clarify":true}
+{"id":"Difficult-9","group":"Difficult","text":"I applied to Adobe on 2026-02-30.","intent":"ADD_APPLICATION","slots":{"entities.company_name":"Adobe","entities.application_status":"Applied"},"clarify":true}
+{"id":"Difficult-10","group":"Difficult","text":"Maine aaj do companies mein apply kiya.","intent":"ADD_APPLICATION","slots":{"entities.application_status":"Applied","entities.applied_date":"2026-12-20"},"clarify":true}

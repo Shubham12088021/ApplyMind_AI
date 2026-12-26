@@ -1,0 +1,1341 @@
+{
+  "packages": {
+    "sentence-transformers": "6.3.0",
+    "faiss-cpu": "1.16.1",
+    "numpy": "2.5.5",
+    "torch": "2.16.0",
+    "transformers": "5.27.1"
+  },
+  "model_dimension": 384,
+  "dtype": "float32",
+  "max_model_tokens": 256,
+  "cosine": 0.30821422503174245,
+  "faiss_inner_product": 0.3082142174243927,
+  "stats": {
+    "user_id": 1,
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "index_type": "IndexIDMap2(IndexFlatIP)",
+    "dimension": 384,
+    "chunks": 64,
+    "indexed_applications": 30,
+    "pending_applications": 0,
+    "pending_snapshot": false,
+    "snapshot_bytes": 98906
+  },
+  "index_seconds": 34.778,
+  "queries": 56,
+  "positive_queries": 46,
+  "negative_queries": 10,
+  "k": 5,
+  "min_score": 0.42,
+  "precision_at_k": 0.24347826086956523,
+  "recall_at_k": 0.9513457556935818,
+  "hit_rate_at_k": 0.9782608695652174,
+  "mrr_at_k": 0.9782608695652174,
+  "no_match_accuracy": 1,
+  "latency_ms": 22.43075,
+  "p95_ms": 30.6115,
+  "observations": [
+    {
+      "query": "Which jobs require Generative AI?",
+      "relevant": [
+        1,
+        10
+      ],
+      "returned": [
+        1,
+        10,
+        5
+      ],
+      "scores": [
+        0.697537,
+        0.644326,
+        0.431662
+      ],
+      "top_evidence": {
+        "company_name": "Cedar Loom",
+        "application_id": 1,
+        "job_role": "Generative AI Engineer",
+        "score": 0.6975370049476624,
+        "excerpt": "Generative AI, large language models",
+        "source": "required_skills",
+        "chunk_id": 2
+      },
+      "ms": 27.957,
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Which companies involve computer vision?",
+      "relevant": [
+        3,
+        9
+      ],
+      "returned": [
+        3,
+        9,
+        5
+      ],
+      "scores": [
+        0.805905,
+        0.702385,
+        0.473752
+      ],
+      "top_evidence": {
+        "company_name": "Moss Circuit",
+        "application_id": 3,
+        "job_role": "Computer Vision Engineer",
+        "score": 0.8059051036834717,
+        "excerpt": "computer vision, object detection",
+        "source": "required_skills",
+        "chunk_id": 6
+      },
+      "ms": 18.329,
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Which roles require Python and FastAPI?",
+      "relevant": [
+        4,
+        11
+      ],
+      "returned": [
+        4,
+        11
+      ],
+      "scores": [
+        0.847379,
+        0.821879
+      ],
+      "top_evidence": {
+        "company_name": "Granite Bridge",
+        "application_id": 4,
+        "job_role": "Backend Engineer",
+        "score": 0.8473791480064392,
+        "excerpt": "Python, FastAPI, backend development",
+        "source": "required_skills",
+        "chunk_id": 9
+      },
+      "ms": 20.698,
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Which applications involve chatbot development?",
+      "relevant": [
+        2,
+        10,
+        1
+      ],
+      "returned": [
+        2,
+        10
+      ],
+      "scores": [
+        0.892381,
+        0.829625
+      ],
+      "top_evidence": {
+        "company_name": "Lantern Desk",
+        "application_id": 2,
+        "job_role": "Conversation Designer",
+        "score": 0.8923812508583069,
+        "excerpt": "chatbot development, dialogue design",
+        "source": "required_skills",
+        "chunk_id": 4
+      },
+      "ms": 25.383,
+      "precision": 0.4,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "query": "Which companies require backend development?",
+      "relevant": [
+        4,
+        11,
+        30
+      ],
+      "returned": [
+        30,
+        11,
+        4,
+        20
+      ],
+      "scores": [
+        0.65511,
+        0.642805,
+        0.609991,
+        0.42219
+      ],
+      "top_evidence": {
+        "company_name": "Blue Meadow",
+        "application_id": 30,
+        "job_role": "Backend Developer",
+        "score": 0.6551100611686707,
+        "excerpt": "Go, gRPC, backend development",
+        "source": "required_skills",
+        "chunk_id": 64
+      },
+      "ms": 24.137,
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Which roles involve machine learning?",
+      "relevant": [
+        3,
+        5,
+        9,
+        13,
+        22,
+        1,
+        10
+      ],
+      "returned": [
+        5,
+        13,
+        3
+      ],
+      "scores": [
+        0.843226,
+        0.551469,
+        0.460252
+      ],
+      "top_evidence": {
+        "company_name": "Cloud Thistle",
+        "application_id": 5,
+        "job_role": "ML Engineer",
+        "score": 0.8432259559631348,
+        "excerpt": "machine learning, classification",
+        "source": "required_skills",
+        "chunk_id": 12
+      },
+      "ms": 20.59,
+      "precision": 0.6,
+      "recall": 0.42857142857142855,
+      "rr": 1.0
+    },
+    {
+      "query": "Customer service bots that handle conversations",
+      "relevant": [
+        1,
+        2,
+        10
+      ],
+      "returned": [
+        2,
+        10
+      ],
+      "scores": [
+        0.620825,
+        0.442185
+      ],
+      "top_evidence": {
+        "company_name": "Lantern Desk",
+        "application_id": 2,
+        "job_role": "Conversation Designer",
+        "score": 0.6208248734474182,
+        "excerpt": "Design chatbot conversations and fallback flows for a customer support assistant. Test dialogue quality with support agents.",
+        "source": "job_description",
+        "chunk_id": 3
+      },
+      "ms": 25.841,
+      "precision": 0.4,
+      "recall": 0.6666666666666666,
+      "rr": 1.0
+    },
+    {
+      "query": "Generating answers grounded in manuals",
+      "relevant": [
+        10,
+        1
+      ],
+      "returned": [
+        1,
+        10
+      ],
+      "scores": [
+        0.51068,
+        0.467845
+      ],
+      "top_evidence": {
+        "company_name": "Cedar Loom",
+        "application_id": 1,
+        "job_role": "Generative AI Engineer",
+        "score": 0.5106803774833679,
+        "excerpt": "Build generative AI assistants that draft support replies using instruction-tuned language models. Evaluate generated responses for grounding.",
+        "source": "job_description",
+        "chunk_id": 1
+      },
+      "ms": 51.806,
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Camera-based inspection of faulty products",
+      "relevant": [
+        3
+      ],
+      "returned": [
+        3,
+        9
+      ],
+      "scores": [
+        0.577905,
+        0.465623
+      ],
+      "top_evidence": {
+        "company_name": "Moss Circuit",
+        "application_id": 3,
+        "job_role": "Computer Vision Engineer",
+        "score": 0.5779045224189758,
+        "excerpt": "Develop computer vision models for spotting manufacturing defects in camera images. Annotate image datasets and evaluate object detection.",
+        "source": "job_description",
+        "chunk_id": 5
+      },
+      "ms": 20.805,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Obstacle segmentation for warehouse robots",
+      "relevant": [
+        9
+      ],
+      "returned": [
+        9
+      ],
+      "scores": [
+        0.692398
+      ],
+      "top_evidence": {
+        "company_name": "Prism Harbor",
+        "application_id": 9,
+        "job_role": "Robotics Perception Engineer",
+        "score": 0.6923981308937073,
+        "excerpt": "Use computer vision and stereo cameras for robot navigation. Calibrate cameras and segment obstacles in warehouse scenes.",
+        "source": "job_description",
+        "chunk_id": 20
+      },
+      "ms": 18.244,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Handling parcel tracking requests over HTTP",
+      "relevant": [
+        11
+      ],
+      "returned": [
+        11
+      ],
+      "scores": [
+        0.551576
+      ],
+      "top_evidence": {
+        "company_name": "Birch Relay",
+        "application_id": 11,
+        "job_role": "API Developer",
+        "score": 0.5515762567520142,
+        "excerpt": "Maintain Python and FastAPI endpoints for parcel tracking. Test backend database migrations and asynchronous API handlers.",
+        "source": "job_description",
+        "chunk_id": 24
+      },
+      "ms": 17.296,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Predict customers likely to cancel subscriptions",
+      "relevant": [
+        5
+      ],
+      "returned": [
+        5
+      ],
+      "scores": [
+        0.561295
+      ],
+      "top_evidence": {
+        "company_name": "Cloud Thistle",
+        "application_id": 5,
+        "job_role": "ML Engineer",
+        "score": 0.5612950325012207,
+        "excerpt": "Train supervised machine learning models to predict subscription churn. Monitor feature drift and compare classification metrics.",
+        "source": "job_description",
+        "chunk_id": 11
+      },
+      "ms": 18.723,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Scheduling warehouse ETL jobs",
+      "relevant": [
+        6
+      ],
+      "returned": [
+        6,
+        16
+      ],
+      "scores": [
+        0.5674,
+        0.521879
+      ],
+      "top_evidence": {
+        "company_name": "Copper Fjord",
+        "application_id": 6,
+        "job_role": "Data Engineer",
+        "score": 0.5673999190330505,
+        "excerpt": "Create batch data pipelines in Apache Spark and Airflow. Maintain warehouse tables and repair late ETL runs.",
+        "source": "job_description",
+        "chunk_id": 13
+      },
+      "ms": 17.63,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Reconciliation and accounting ledgers",
+      "relevant": [
+        7
+      ],
+      "returned": [
+        7
+      ],
+      "scores": [
+        0.69548
+      ],
+      "top_evidence": {
+        "company_name": "Oak Ledger",
+        "application_id": 7,
+        "job_role": "Junior Accountant",
+        "score": 0.695480465888977,
+        "excerpt": "Reconcile general ledger entries, check invoices and prepare quarterly financial statements.",
+        "source": "job_description",
+        "chunk_id": 15
+      },
+      "ms": 17.959,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Designing gardens that need little water",
+      "relevant": [
+        8
+      ],
+      "returned": [
+        8
+      ],
+      "scores": [
+        0.614161
+      ],
+      "top_evidence": {
+        "company_name": "Juniper Field",
+        "application_id": 8,
+        "job_role": "Landscape Designer",
+        "score": 0.61416095495224,
+        "excerpt": "Plan drought tolerant gardens and specify native plants for public parks. Draw irrigation layouts for neighborhood landscapes.",
+        "source": "job_description",
+        "chunk_id": 17
+      },
+      "ms": 24.803,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Interfaces usable with a keyboard",
+      "relevant": [
+        12
+      ],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 24.001,
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0
+    },
+    {
+      "query": "Predict seasonal retail sales",
+      "relevant": [
+        13
+      ],
+      "returned": [
+        13
+      ],
+      "scores": [
+        0.75098
+      ],
+      "top_evidence": {
+        "company_name": "Maple Rail",
+        "application_id": 13,
+        "job_role": "Demand Scientist",
+        "score": 0.7509804368019104,
+        "excerpt": "Build forecasting models for retail demand. Apply machine learning to seasonal time series and compare forecast errors.",
+        "source": "job_description",
+        "chunk_id": 28
+      },
+      "ms": 26.078,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "On-call Kubernetes and reliability targets",
+      "relevant": [
+        14
+      ],
+      "returned": [
+        14
+      ],
+      "scores": [
+        0.739475
+      ],
+      "top_evidence": {
+        "company_name": "Clear Summit",
+        "application_id": 14,
+        "job_role": "Site Reliability Engineer",
+        "score": 0.7394748330116272,
+        "excerpt": "Kubernetes, observability",
+        "source": "required_skills",
+        "chunk_id": 31
+      },
+      "ms": 26.583,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Watching participants try a mobile product",
+      "relevant": [
+        15
+      ],
+      "returned": [
+        15
+      ],
+      "scores": [
+        0.547259
+      ],
+      "top_evidence": {
+        "company_name": "Lime Studio",
+        "application_id": 15,
+        "job_role": "UX Researcher",
+        "score": 0.5472590923309326,
+        "excerpt": "Interview product users, run usability studies and synthesize findings for mobile designers.",
+        "source": "job_description",
+        "chunk_id": 32
+      },
+      "ms": 23.52,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Planning delivery vehicle routes",
+      "relevant": [
+        16
+      ],
+      "returned": [
+        16
+      ],
+      "scores": [
+        0.688354
+      ],
+      "top_evidence": {
+        "company_name": "Dune Cart",
+        "application_id": 16,
+        "job_role": "Logistics Planner",
+        "score": 0.6883538961410522,
+        "excerpt": "route planning, supply chain",
+        "source": "required_skills",
+        "chunk_id": 35
+      },
+      "ms": 18.887,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Building native Kotlin Android screens",
+      "relevant": [
+        17
+      ],
+      "returned": [
+        17
+      ],
+      "scores": [
+        0.753036
+      ],
+      "top_evidence": {
+        "company_name": "Twill Frame",
+        "application_id": 17,
+        "job_role": "Mobile Engineer",
+        "score": 0.7530359625816345,
+        "excerpt": "Android, Kotlin",
+        "source": "required_skills",
+        "chunk_id": 37
+      },
+      "ms": 20.963,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Programming microcontrollers in C++",
+      "relevant": [
+        18
+      ],
+      "returned": [
+        18
+      ],
+      "scores": [
+        0.701545
+      ],
+      "top_evidence": {
+        "company_name": "Tern Forge",
+        "application_id": 18,
+        "job_role": "Embedded Engineer",
+        "score": 0.7015447616577148,
+        "excerpt": "embedded firmware, C++, microcontrollers",
+        "source": "required_skills",
+        "chunk_id": 39
+      },
+      "ms": 19.0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Mapping floods after heavy rain",
+      "relevant": [
+        19
+      ],
+      "returned": [
+        19
+      ],
+      "scores": [
+        0.797588
+      ],
+      "top_evidence": {
+        "company_name": "Silver Basin",
+        "application_id": 19,
+        "job_role": "Hydrologist",
+        "score": 0.797588050365448,
+        "excerpt": "hydrology, flood mapping",
+        "source": "required_skills",
+        "chunk_id": 42
+      },
+      "ms": 22.444,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Editing programming guides for developers",
+      "relevant": [
+        20
+      ],
+      "returned": [
+        20
+      ],
+      "scores": [
+        0.590859
+      ],
+      "top_evidence": {
+        "company_name": "Amber Leaf",
+        "application_id": 20,
+        "job_role": "Technical Writer",
+        "score": 0.5908586382865906,
+        "excerpt": "Write developer tutorials, maintain API reference documentation and edit onboarding guides.",
+        "source": "job_description",
+        "chunk_id": 43
+      },
+      "ms": 31.94,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Playwright browser regression testing",
+      "relevant": [
+        21
+      ],
+      "returned": [
+        21
+      ],
+      "scores": [
+        0.870489
+      ],
+      "top_evidence": {
+        "company_name": "Cobalt Ring",
+        "application_id": 21,
+        "job_role": "Quality Engineer",
+        "score": 0.8704885840415955,
+        "excerpt": "Automate browser regression tests with Playwright. Investigate flaky end-to-end tests in CI.",
+        "source": "job_description",
+        "chunk_id": 45
+      },
+      "ms": 29.221,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Convert voice recordings to written words",
+      "relevant": [
+        22
+      ],
+      "returned": [
+        22
+      ],
+      "scores": [
+        0.602659
+      ],
+      "top_evidence": {
+        "company_name": "Pine Mirror",
+        "application_id": 22,
+        "job_role": "Speech Engineer",
+        "score": 0.6026593446731567,
+        "excerpt": "speech recognition, audio transcription",
+        "source": "required_skills",
+        "chunk_id": 48
+      },
+      "ms": 23.493,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Restore PostgreSQL backups after outages",
+      "relevant": [
+        23
+      ],
+      "returned": [
+        23
+      ],
+      "scores": [
+        0.795071
+      ],
+      "top_evidence": {
+        "company_name": "Opal Port",
+        "application_id": 23,
+        "job_role": "Database Administrator",
+        "score": 0.7950712442398071,
+        "excerpt": "PostgreSQL, backup restoration",
+        "source": "required_skills",
+        "chunk_id": 50
+      },
+      "ms": 18.948,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Mechanical part tolerances and CAD",
+      "relevant": [
+        24
+      ],
+      "returned": [
+        24
+      ],
+      "scores": [
+        0.695237
+      ],
+      "top_evidence": {
+        "company_name": "Lark Alloy",
+        "application_id": 24,
+        "job_role": "Mechanical Engineer",
+        "score": 0.6952366828918457,
+        "excerpt": "Create mechanical CAD assemblies in SolidWorks and validate tolerance stacks for production tooling.",
+        "source": "job_description",
+        "chunk_id": 51
+      },
+      "ms": 19.391,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Tasting panels for new snack recipes",
+      "relevant": [
+        25
+      ],
+      "returned": [
+        25
+      ],
+      "scores": [
+        0.806635
+      ],
+      "top_evidence": {
+        "company_name": "Wren Table",
+        "application_id": 25,
+        "job_role": "Food Scientist",
+        "score": 0.806634783744812,
+        "excerpt": "Develop shelf-stable snack formulations. Run sensory tasting panels and compare food texture.",
+        "source": "job_description",
+        "chunk_id": 53
+      },
+      "ms": 21.355,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Estimating electricity from sunlight",
+      "relevant": [
+        26
+      ],
+      "returned": [
+        26
+      ],
+      "scores": [
+        0.522229
+      ],
+      "top_evidence": {
+        "company_name": "Reed Beacon",
+        "application_id": 26,
+        "job_role": "Energy Analyst",
+        "score": 0.5222293734550476,
+        "excerpt": "Forecast photovoltaic generation from solar irradiance. Compare solar panel output to energy yield estimates.",
+        "source": "job_description",
+        "chunk_id": 55
+      },
+      "ms": 19.256,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Translate software buttons to Spanish",
+      "relevant": [
+        27
+      ],
+      "returned": [
+        27
+      ],
+      "scores": [
+        0.607506
+      ],
+      "top_evidence": {
+        "company_name": "Frost Page",
+        "application_id": 27,
+        "job_role": "Localization Editor",
+        "score": 0.6075061559677124,
+        "excerpt": "Translate interface copy into Spanish and manage localization glossaries for international releases.",
+        "source": "job_description",
+        "chunk_id": 57
+      },
+      "ms": 20.385,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Discount cash flows to value investments",
+      "relevant": [
+        28
+      ],
+      "returned": [
+        28
+      ],
+      "scores": [
+        0.833511
+      ],
+      "top_evidence": {
+        "company_name": "Saffron Bay",
+        "application_id": 28,
+        "job_role": "Financial Analyst",
+        "score": 0.833511471748352,
+        "excerpt": "financial valuation, discounted cash flow",
+        "source": "required_skills",
+        "chunk_id": 60
+      },
+      "ms": 23.168,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Analyze checkout experiments",
+      "relevant": [
+        29
+      ],
+      "returned": [
+        29,
+        15
+      ],
+      "scores": [
+        0.723824,
+        0.423563
+      ],
+      "top_evidence": {
+        "company_name": "Elm Loom",
+        "application_id": 29,
+        "job_role": "Product Analyst",
+        "score": 0.723824143409729,
+        "excerpt": "Analyze A/B experiments and measure conversion funnels for checkout flows. Explain significance and sample sizes.",
+        "source": "job_description",
+        "chunk_id": 61
+      },
+      "ms": 29.935,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Backend microservices with gRPC and Go",
+      "relevant": [
+        30
+      ],
+      "returned": [
+        30
+      ],
+      "scores": [
+        0.690652
+      ],
+      "top_evidence": {
+        "company_name": "Blue Meadow",
+        "application_id": 30,
+        "job_role": "Backend Developer",
+        "score": 0.6906522512435913,
+        "excerpt": "Build backend services in Go using gRPC. Improve server throughput and optimize retries between services.",
+        "source": "job_description",
+        "chunk_id": 63
+      },
+      "ms": 30.982,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Training an image detector",
+      "relevant": [
+        3,
+        9
+      ],
+      "returned": [
+        3,
+        9
+      ],
+      "scores": [
+        0.631676,
+        0.478008
+      ],
+      "top_evidence": {
+        "company_name": "Moss Circuit",
+        "application_id": 3,
+        "job_role": "Computer Vision Engineer",
+        "score": 0.6316759586334229,
+        "excerpt": "computer vision, object detection",
+        "source": "required_skills",
+        "chunk_id": 6
+      },
+      "ms": 19.426,
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Design a fallback when a chatbot cannot answer",
+      "relevant": [
+        2
+      ],
+      "returned": [
+        2,
+        10
+      ],
+      "scores": [
+        0.640281,
+        0.559579
+      ],
+      "top_evidence": {
+        "company_name": "Lantern Desk",
+        "application_id": 2,
+        "job_role": "Conversation Designer",
+        "score": 0.6402812004089355,
+        "excerpt": "chatbot development, dialogue design",
+        "source": "required_skills",
+        "chunk_id": 4
+      },
+      "ms": 18.907,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Investigate delayed Spark workflows",
+      "relevant": [
+        6
+      ],
+      "returned": [
+        6
+      ],
+      "scores": [
+        0.586169
+      ],
+      "top_evidence": {
+        "company_name": "Copper Fjord",
+        "application_id": 6,
+        "job_role": "Data Engineer",
+        "score": 0.586168646812439,
+        "excerpt": "Create batch data pipelines in Apache Spark and Airflow. Maintain warehouse tables and repair late ETL runs.",
+        "source": "job_description",
+        "chunk_id": 13
+      },
+      "ms": 16.458,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Estimate sales using historical time series",
+      "relevant": [
+        13
+      ],
+      "returned": [
+        13
+      ],
+      "scores": [
+        0.520263
+      ],
+      "top_evidence": {
+        "company_name": "Maple Rail",
+        "application_id": 13,
+        "job_role": "Demand Scientist",
+        "score": 0.5202633738517761,
+        "excerpt": "Build forecasting models for retail demand. Apply machine learning to seasonal time series and compare forecast errors.",
+        "source": "job_description",
+        "chunk_id": 28
+      },
+      "ms": 17.676,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Investigating flaky browser tests",
+      "relevant": [
+        21
+      ],
+      "returned": [
+        21
+      ],
+      "scores": [
+        0.62412
+      ],
+      "top_evidence": {
+        "company_name": "Cobalt Ring",
+        "application_id": 21,
+        "job_role": "Quality Engineer",
+        "score": 0.624119758605957,
+        "excerpt": "Automate browser regression tests with Playwright. Investigate flaky end-to-end tests in CI.",
+        "source": "job_description",
+        "chunk_id": 45
+      },
+      "ms": 19.114,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Evaluating transcription errors in noisy speech",
+      "relevant": [
+        22
+      ],
+      "returned": [
+        22
+      ],
+      "scores": [
+        0.710183
+      ],
+      "top_evidence": {
+        "company_name": "Pine Mirror",
+        "application_id": 22,
+        "job_role": "Speech Engineer",
+        "score": 0.7101829051971436,
+        "excerpt": "Train speech recognition systems to transcribe audio. Measure word error rate on noisy recordings.",
+        "source": "job_description",
+        "chunk_id": 47
+      },
+      "ms": 24.383,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Troubleshoot SPI on a real time device",
+      "relevant": [
+        18
+      ],
+      "returned": [
+        18
+      ],
+      "scores": [
+        0.559633
+      ],
+      "top_evidence": {
+        "company_name": "Tern Forge",
+        "application_id": 18,
+        "job_role": "Embedded Engineer",
+        "score": 0.5596333742141724,
+        "excerpt": "Write C++ firmware for microcontrollers and debug real-time sensor interfaces over SPI and I2C.",
+        "source": "job_description",
+        "chunk_id": 38
+      },
+      "ms": 26.025,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Consumer research through usability interviews",
+      "relevant": [
+        15
+      ],
+      "returned": [
+        15
+      ],
+      "scores": [
+        0.665688
+      ],
+      "top_evidence": {
+        "company_name": "Lime Studio",
+        "application_id": 15,
+        "job_role": "UX Researcher",
+        "score": 0.6656880974769592,
+        "excerpt": "user interviews, usability testing",
+        "source": "required_skills",
+        "chunk_id": 33
+      },
+      "ms": 22.295,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Calculate whether a checkout variant improved conversion",
+      "relevant": [
+        29
+      ],
+      "returned": [
+        29
+      ],
+      "scores": [
+        0.621217
+      ],
+      "top_evidence": {
+        "company_name": "Elm Loom",
+        "application_id": 29,
+        "job_role": "Product Analyst",
+        "score": 0.6212168335914612,
+        "excerpt": "Analyze A/B experiments and measure conversion funnels for checkout flows. Explain significance and sample sizes.",
+        "source": "job_description",
+        "chunk_id": 61
+      },
+      "ms": 21.054,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Review photovoltaic energy yields",
+      "relevant": [
+        26
+      ],
+      "returned": [
+        26
+      ],
+      "scores": [
+        0.729692
+      ],
+      "top_evidence": {
+        "company_name": "Reed Beacon",
+        "application_id": 26,
+        "job_role": "Energy Analyst",
+        "score": 0.7296923398971558,
+        "excerpt": "solar energy, photovoltaics",
+        "source": "required_skills",
+        "chunk_id": 56
+      },
+      "ms": 23.47,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Write and edit an API reference",
+      "relevant": [
+        20
+      ],
+      "returned": [
+        20
+      ],
+      "scores": [
+        0.470658
+      ],
+      "top_evidence": {
+        "company_name": "Amber Leaf",
+        "application_id": 20,
+        "job_role": "Technical Writer",
+        "score": 0.47065794467926025,
+        "excerpt": "Write developer tutorials, maintain API reference documentation and edit onboarding guides.",
+        "source": "job_description",
+        "chunk_id": 43
+      },
+      "ms": 18.549,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Tune server to server retries in Go",
+      "relevant": [
+        30
+      ],
+      "returned": [
+        30
+      ],
+      "scores": [
+        0.640729
+      ],
+      "top_evidence": {
+        "company_name": "Blue Meadow",
+        "application_id": 30,
+        "job_role": "Backend Developer",
+        "score": 0.6407291889190674,
+        "excerpt": "Build backend services in Go using gRPC. Improve server throughput and optimize retries between services.",
+        "source": "job_description",
+        "chunk_id": 63
+      },
+      "ms": 17.873,
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "query": "Who teaches classical ballet?",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 17.499,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Which jobs restore Renaissance paintings?",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 23.368,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Care for patients during dental surgery",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 24.131,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Repair grand piano keys and strings",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 30.488,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Coach a competitive swimming team",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 19.7,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Train horses for dressage competitions",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 18.879,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Create pottery on a ceramic wheel",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 17.735,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Operate a commercial passenger aircraft",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 18.509,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Excavate an ancient archaeological site",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 21.019,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    },
+    {
+      "query": "Prepare wedding bouquets as a florist",
+      "relevant": [],
+      "returned": [],
+      "scores": [],
+      "top_evidence": null,
+      "ms": 19.813,
+      "precision": 0.0,
+      "recall": null,
+      "rr": 0
+    }
+  ]
+}

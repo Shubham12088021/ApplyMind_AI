@@ -1,0 +1,86 @@
+{
+  "mode": "force-model",
+  "model": "qwen2.5:3b",
+  "reference": "2026-12-20",
+  "count": 12,
+  "intent_accuracy": 0.6666666666666666,
+  "slot_precision": 0.9,
+  "slot_recall": 0.9,
+  "slot_f1": 0.9,
+  "tp": 18,
+  "fp": 2,
+  "fn": 2,
+  "final_json_validity": 1.0,
+  "mean_seconds": 7.676167466666811,
+  "methods": {
+    "ollama+rules": 9,
+    "rules-fallback": 2,
+    "rules": 1
+  },
+  "model_calls": 13,
+  "model_draft_validity": 1.0,
+  "valid_final_model_drafts": 11,
+  "correct_raw_model_intents": 6,
+  "failures": [
+    {
+      "id": "Hindi-8",
+      "text": "गूगल के आवेदन का इतिहास दिखाओ।",
+      "expected_intent": "GET_APPLICATION_HISTORY",
+      "actual_intent": "GET_ANALYTICS",
+      "missing": [
+        [
+          "entities.company_name",
+          "गूगल"
+        ]
+      ],
+      "extra": [
+        [
+          "filters.company_name",
+          "गूगल"
+        ]
+      ],
+      "expected_clarification": false,
+      "actual_clarification": false
+    },
+    {
+      "id": "Hindi-15",
+      "text": "मुझे बताओ किन भूमिकाओं में Python चाहिए।",
+      "expected_intent": "SEARCH_JOB_DESCRIPTION",
+      "actual_intent": "SEARCH_APPLICATION",
+      "missing": [
+        [
+          "entities.required_skills",
+          "Python"
+        ]
+      ],
+      "extra": [],
+      "expected_clarification": false,
+      "actual_clarification": true
+    },
+    {
+      "id": "Hinglish-11",
+      "text": "Saari applications dikhao.",
+      "expected_intent": "LIST_APPLICATIONS",
+      "actual_intent": "SEARCH_APPLICATION",
+      "missing": [],
+      "extra": [],
+      "expected_clarification": false,
+      "actual_clarification": true
+    },
+    {
+      "id": "Hinglish-20",
+      "text": "Mujhe interview prep samjhao.",
+      "expected_intent": "GENERAL_CONVERSATION",
+      "actual_intent": "SEARCH_APPLICATION",
+      "missing": [],
+      "extra": [
+        [
+          "requested_field",
+          "interview_date"
+        ]
+      ],
+      "expected_clarification": false,
+      "actual_clarification": true
+    }
+  ]
+}
