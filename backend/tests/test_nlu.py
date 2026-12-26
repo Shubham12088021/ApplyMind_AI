@@ -65,6 +65,19 @@ def test_compensation(raw, annual, value):
     assert amount(raw, annual) == value
 
 
+@pytest.mark.parametrize("text", [
+    "CARS24 company me apply kiya data science role ke liye. Stipend - 40000 /mon",
+    "cars24 me apply kiya data science ke liye, stipend: 40k",
+    "Maine apply kiya company name: CARS24 role: data science, stipend -> 40000",
+])
+def test_informal_application_details(text):
+    result = MessageParser().analyze(text, REFERENCE).result
+    assert result.intent == Intent.ADD_APPLICATION and not result.requires_clarification
+    assert result.entities.company_name.casefold() == "cars24"
+    assert result.entities.job_role == "data science"
+    assert result.entities.stipend == 40000
+
+
 def test_contact_details_salary_work_mode_and_notes():
     r = MessageParser().analyze("I applied to Adobe today, WFH full time. Stipend ₹30,000, salary 6.5 LPA. "
         "Contact hr@example.org at https://example.org/jobs/5. Notes: Ask about hours.", REFERENCE).result

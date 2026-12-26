@@ -38,6 +38,18 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
     names = [m.group() for m in re.finditer(r"(?<!\w)(?:" + COMPANIES + r")(?!\w)", text, re.I)]
     if "company_name" in fields:
         names.extend(fields.pop("company_name"))
+    if intent == I.ADD_APPLICATION:
+        # Accept both free-form submissions and explicitly labeled company names.
+        for pattern in (
+            r"^\s*(?:(?:aaj|kal|parso|maine)\s+){0,3}"
+            r"([\w&.-]+(?:[ \t]+[\w&.-]+){0,4}?)[ \t]+(?:company[ \t]+)?(?:mein|me)\s+(?=apply kiya\b)",
+            r"\bcompany(?:\s+name)?\s*(?:[:=]\s*(?:-\s*>|→)?|-\s*>|→|[-–])\s*"
+            r"([^\n,;!?]+?)(?=\s+(?:job\s+role|role|position|stipend|salary|location|platform|skills|notes)\b|[\n,;!?]|$)",
+        ):
+            for match in re.finditer(pattern, text, re.I | re.M):
+                name = match[1].strip().rstrip(".")
+                if name and not re.fullmatch(r"(?:(?:do|teen|two|three|\d+|kuch|kai|ek|one)\s+)?compan(?:y|ies)", name, re.I):
+                    names.append(name)
     listing = re.search(r"(?:maine\s+|मैंने\s+|applied (?:to|at)\s+)(.+?(?:\s+(?:aur|and|और)\s+).+?)(?:\s+(?:mein|me|में)\b|[.!?।]|$)", text, re.I)
     if listing:
         parts = re.split(r"\s*,\s*|\s+(?:and|aur|और)\s+", listing[1], flags=re.I)
@@ -64,8 +76,12 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
             fields[key] = match[0].rstrip(".,;")
     if match := re.search(r"(?:application\s*(?:id\s*)?#?\s*|#)(\d+)\b", text, re.I):
         fields["application_id"] = int(match[1])
-    if match := re.search(r"(?:mein|me)\s+(.{1,90}?)\s+(?:ke liye|ka form bhara)", text, re.I):
-        fields["job_role"] = match[1].strip()
+    if match := re.search(r"\b(?:mein|me)\s+(.{1,90}?)\s+(?:ke liye|ka form bhara)", text, re.I):
+        role = match[1].strip()
+        if intent == I.ADD_APPLICATION:
+            role = re.sub(r"^apply kiya(?: hai| tha)?\s+", "", role, flags=re.I)
+            role = re.sub(r"\s+(?:job\s+)?role$", "", role, flags=re.I)
+        fields["job_role"] = role
     if intent == I.ADD_APPLICATION and "job_role" not in fields:
         match = re.search(r"\bapplied\s+(?:at|to)\s+.+?\s+(?:as|for)\s+(?:(?:an?|the)\s+)?(.{1,90}?)(?=\s+(?:in|at|on|via|with|through|today|yesterday)\b|[,;.!]|$)", text, re.I)
         if match:
@@ -121,7 +137,7 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
     salary = re.search(r"(" + AMOUNT + r")\s*(?:lpa|lakhs? per annum|per annum|annually)", text, re.I)
     if salary:
         fields["salary_lpa"] = amount(re.search(AMOUNT, salary[0], re.I)[0], annual=True)
-    stipend = re.search(r"(?:stipend|स्टाइपेंड|monthly pay)\s*(?:is|hai|of|to|at|:|=)?\s*(?:₹|\$|INR|USD)?\s*(" + AMOUNT + r")", text, re.I)
+    stipend = re.search(r"(?:stipend|स्टाइपेंड|monthly pay)\s*(?:is|hai|of|to|at|:|=|-\s*>|→|[-–]\s+)?\s*(?:₹|\$|INR|USD)?\s*(" + AMOUNT + r")", text, re.I)
     before = re.search(r"[₹$]?(" + AMOUNT + r")\s*(?:(?:se jyada|se kam|monthly)\s+)?(?:stipend|per month|/month)", text, re.I)
     old_new = re.search(r"(" + AMOUNT + r")\s*(?:se|to)\s*[₹$]?(" + AMOUNT + r")", text, re.I)
     if intent == I.UPDATE_APPLICATION and old_new and "stipend" in text.lower():

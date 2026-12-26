@@ -115,6 +115,34 @@ def test_weekly_application_lookup_from_sentence(database):
             result=chat("Where did I apply last week?")
             assert [row["company_name"] for row in result["data"]]==["Google"]
 
+
+def test_free_form_company_role_and_monthly_stipend(database):
+    engine,_=database
+    with TestClient(create_app(engine)) as client:
+        base="/api/v1"
+        credentials={"email":"free-form@example.com","password":"local-password"}
+        client.post(base+"/auth/register",json={"name":"Free Form Test",**credentials})
+        token=client.post(base+"/auth/login",json=credentials).json()["access_token"]
+        headers={"Authorization":"Bearer "+token}
+        message="CARS24 company me apply kiya data science role ke liye. Stipend - 40000 /mon\n\ncompany name : - > CARS24"
+        with patch("backend.app.resources.local",return_value=None):
+            result=client.post(base+"/applications/from-text",headers=headers,json={"message":message})
+            assert result.status_code==201,result.text
+            assert result.json()["company_name"]=="CARS24"
+            assert result.json()["job_role"]=="data science"
+            assert float(result.json()["stipend"])==40000
+            row=client.get(base+"/applications/"+str(result.json()["id"]),headers=headers).json()
+            assert row["job_role"]=="data science"
+            assert float(row["stipend"])==40000
+        session=client.post(base+"/chat/sessions",headers=headers,json={"title":"Role lookup"}).json()["id"]
+        with patch("backend.app.ai.local",return_value=None):
+            result=client.post(base+"/chat/message",headers={**headers,"Idempotency-Key":"lookup"},
+                               json={"session_id":session,"message":"Where did I apply this week?"})
+            assert result.json()["data"][0]["company_name"]=="CARS24"
+            result=client.post(base+"/chat/message",headers={**headers,"Idempotency-Key":"role"},
+                               json={"session_id":session,"message":"role kya hai?"})
+            assert result.json()["data"]=={"job_role":"data science"}
+
 def test_rag_and_isolation(database):
     engine,_=database
     with TestClient(create_app(engine)) as client:
