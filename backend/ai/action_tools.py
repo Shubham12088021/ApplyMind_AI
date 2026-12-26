@@ -98,7 +98,12 @@ def analytics(tracker: Tracker, result: Interpretation, text: str) -> Outcome:
         elif re.search(r"compan|कंप", question):
             key = "distinct_companies"
         data = {key: getattr(report, key)}
-    return Outcome(intent=result.intent, action=TOOLS[result.intent], data=data, message="Application statistics",
+    message = "Application statistics"
+    if "distinct_companies" in data and len(data) == 1:
+        count = data["distinct_companies"]
+        noun = "company" if count == 1 else "companies"
+        message = str(count) if re.search(r"\bonly\b|sirf", question) else f"You have applied to {count} {noun}."
+    return Outcome(intent=result.intent, action=TOOLS[result.intent], data=data, message=message,
                    parameters={"date_from":start, "date_to":end})
 
 

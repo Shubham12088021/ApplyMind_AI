@@ -43,6 +43,13 @@ def resolve(text, state: State, companies, live, *, selected=None):
     result = Resolution(text)
     if not text or len(text) > 2000 or META.search(text) or non_event(s):
         return result
+    if state.company_count_filters is not None and re.fullmatch(
+            r"(?:name them|list them|show them|tell me (?:their names|which ones)|their names|"
+            r"names(?: only)?|unke naam(?: batao)?|naam batao)[.?!]?", s.strip()):
+        analysis = Analysis(validate_result.validate_python({
+            "intent": I.LIST_APPLICATIONS, "filters": state.company_count_filters,
+        }), "rules", 0)
+        return Resolution("list company names", "company count follow-up", analysis=analysis)
     latest = LATEST.fullmatch(text)
     if latest:
         return Resolution("list applications", "latest list", limit=int(NUMBERS.get(latest[1].lower(), latest[1])))

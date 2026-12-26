@@ -101,6 +101,9 @@ function Value({ value }) {
 function Result({ record, onConfirm, onCancel, busy }) {
   const sources = record.sources || [],
     data = record.data,
+    companySummary = data && !Array.isArray(data) &&
+      (Object.hasOwn(data, "distinct_companies") && Object.keys(data).length === 1 ||
+       Object.hasOwn(data, "company_names") && Object.keys(data).length === 1),
     apps =
       Array.isArray(data) &&
       data.length &&
@@ -158,7 +161,7 @@ function Result({ record, onConfirm, onCancel, busy }) {
           </table>
         </div>
       ) : (
-        data && (
+        data && !companySummary && (
           <div className="response-card">
             <Value value={data} />
           </div>

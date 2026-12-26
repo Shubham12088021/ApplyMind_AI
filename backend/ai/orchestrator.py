@@ -13,7 +13,7 @@ from backend.schemas import ApplicationCreate, ApplicationUpdate, ReminderCreate
 from backend.services import Tracker
 from .action_tools import Outcome, TOOLS, WRITES, analytics, card, event_status, event_type, lookup
 from .exceptions import LLMError
-from .intent_rules import classify, non_event
+from .intent_rules import classify, non_event, company_names_request
 from .intent_schemas import Intent as I, Interpretation, validate_result
 from .llm_service import LLMService
 from .message_parser import MessageParser
@@ -274,6 +274,15 @@ class Orchestrator:
         if intent in WRITES and not (r.entities.company_name or r.entities.application_id or r.filters.company_name or r.filters.application_id):
             return ask(intent, "Which application ID should be changed?")
         apps = lookup(tracker, r, text)
+        if intent == I.LIST_APPLICATIONS and company_names_request(text):
+            names = {}
+            for app in apps:
+                name = app.company_name.strip()
+                names.setdefault(name.lower(), name)
+            companies = sorted(names.values(), key=str.lower)
+            return Outcome(intent=intent, action=action, data={"company_names": companies},
+                           message="\n".join(f"{index}. {name}" for index, name in enumerate(companies, 1))
+                           if companies else "No matching companies.")
         if selected:
             apps = [a for a in apps if selected.get(a.id) == a.model_dump_json()]
             if len(apps) != 1:

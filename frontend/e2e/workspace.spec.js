@@ -100,6 +100,16 @@ test("real backend workspace and responsive pages", async ({ page }) => {
     "Applied",
     { timeout: 25000 },
   );
+  await page.getByRole("textbox", { name: "Message ApplyMind" }).fill("how many companies i applied only");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator(".assistant-result")).toHaveCount(3, { timeout: 25000 });
+  await expect(page.locator(".assistant-result").last()).toHaveText("2");
+  await page.getByRole("textbox", { name: "Message ApplyMind" }).fill("name them");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator(".assistant-result")).toHaveCount(4, { timeout: 25000 });
+  const namesReply = page.locator(".assistant-result").last();
+  await expect(namesReply.getByRole("listitem")).toHaveText(["Amazon", "Google"]);
+  await expect(namesReply.locator(".response-card")).toHaveCount(0);
   await page.screenshot({
     path: "test-results/chat-desktop.png",
     fullPage: true,

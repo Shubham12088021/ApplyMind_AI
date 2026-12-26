@@ -19,6 +19,7 @@ class State(BaseModel):
     ordered: list[Reference] = Field(default_factory=list)
     last_intent: str | None = None
     last_requested_field: str | None = None
+    company_count_filters: dict[str, str] | None = None
 
 
 # Omit whole turns for credential-shaped input, including labels with freeform values.

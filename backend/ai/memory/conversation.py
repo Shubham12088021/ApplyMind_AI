@@ -260,6 +260,13 @@ class Conversation:
     def _remember(self, db, owner, state, plan, outcome):
         intent = outcome.intent
         state.last_intent = intent.value
+        state.company_count_filters = None
+        if (outcome.success and outcome.intent == I.GET_ANALYTICS and
+                isinstance(outcome.data, dict) and set(outcome.data) == {"distinct_companies"}):
+            state.company_count_filters = {
+                key: outcome.parameters[key].isoformat()
+                for key in ("date_from", "date_to") if outcome.parameters.get(key) is not None
+            }
         if outcome.action in ("semantic_search", "rag_answer"):
             state.ordered = [reference(db, owner, ident) for ident in dict.fromkeys(item["application_id"] for item in outcome.data)]
             state.previous = state.active

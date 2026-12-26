@@ -88,6 +88,37 @@ def test_switching_and_previous(chat):
     assert chat.handle("Pichli company ka naam kya tha?").data[0]["company_name"] == "Google"
 
 
+def test_company_count_and_names_followup(chat, tracker):
+    tracker.create_application(dict(company_name="google", job_role="Engineer", applied_date=date(2026, 1, 3)))
+    count = chat.handle("how many companies i applied only")
+    assert count.data == {"distinct_companies": 3}
+    assert count.message == "3"
+    chat.open(chat.sessions.id)
+    names = chat.handle("name them")
+    assert names.success and not names.requires_clarification
+    assert [name.lower() for name in names.data["company_names"]] == ["adobe", "amazon", "google"]
+    names = chat.handle("name all companies in which i applied")
+    assert names.success and [name.lower() for name in names.data["company_names"]] == ["adobe", "amazon", "google"]
+    assert len(tracker.get_all_applications()) == 4
+
+
+def test_company_count_followup_preserves_date_and_owner(chat, tracker, database):
+    engine, _ = database
+    another = create_user(engine, dict(name="Other", email="other-company@example.org", password="test-password-123"))
+    Tracker(engine, another.id).create_application(dict(company_name="Private", applied_date=date(2026, 1, 3)))
+    count = chat.handle("How many companies did I apply to between 2026-01-02 and 2026-01-03?")
+    assert count.data == {"distinct_companies": 2}
+    chat.open(chat.sessions.id)
+    names = chat.handle("name them")
+    assert names.data == {"company_names": ["Amazon", "Google"]}
+    assert chat.handle("Name all companies in which I applied on 2026-01-01").data == {"company_names": ["Adobe"]}
+    assert chat.handle("How many companies did I apply to on 2026-01-04?").data == {"distinct_companies": 0}
+    assert chat.handle("name them").data == {"company_names": []}
+    chat.handle("How many companies have I applied to?")
+    chat.open()
+    assert chat.handle("name them").requires_clarification
+
+
 def test_topic_preserved_when_offline(chat):
     chat.handle("Google ka stipend kitna hai?")
     assert chat.handle("Explain a cover letter").error == "offline"

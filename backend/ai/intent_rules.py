@@ -10,9 +10,21 @@ def non_event(s: str) -> bool:
     return bool(re.search(r"\b(?:if|hypothetically|agar|karunga|karungi|might|will apply|plan to|planning to|want to apply|intend to apply|going to|didn't|did not|never applied|don't|do not|not yet|haven't|have not|nahi|nahin)\b|नहीं|अगर|करूँगा|करूंगा|करूँगी|मत करो", s))
 
 
+def company_names_request(s: str) -> bool:
+    """An explicit request for company names instead of application details."""
+    return bool(re.search(
+        r"\b(?:name|list|show|tell|what are)(?: me)?(?: (?:the|all|my)){0,3}"
+        r"\s+(?:companies|company names|names of (?:all |the |my )*companies)\b"
+        r"|^(?:all |my )?company names(?: only)?[.?!]?$"
+        r"|\b(?:companies|companyon) ke naam(?: batao| dikhao)?\b"
+        r"|कंपनियों के नाम",
+        s, re.I,
+    ))
+
+
 def portfolio_listing(s: str) -> bool:
     """Identify questions about the user's application list, not one record."""
-    return bool(re.search(
+    return company_names_request(s) or bool(re.search(
         r"\bwhere (?:did|have) i appl(?:y|ied)\b(?!\s+(?:for|at|to)\s+\w)"
         r"|\b(?:which|what) (?:compan(?:y|ies)|jobs?|roles?|applications?)(?: did i apply| have i applied| i applied)"
         r"|\b(?:kaha[n]?|kidhar|konsi|kaunsi|kaun si|kin)(?:\s+(?:companies|company|jobs|roles|jagah))?"
