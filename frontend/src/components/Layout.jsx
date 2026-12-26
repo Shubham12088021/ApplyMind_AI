@@ -177,6 +177,7 @@ export function Layout() {
             </form>
             <button
               className="primary top-add"
+              aria-label="Add application"
               onClick={() => nav("/applications?new=1")}
             >
               <Plus size={17} /> <span>Add application</span>

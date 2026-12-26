@@ -75,7 +75,7 @@ export const get = (path, params, signal) =>
   api.get(path, { params, signal }).then((r) => r.data);
 export const post = (path, data, config) =>
   api.post(path, data, config).then((r) => r.data);
-export const patch = (path, data) => api.patch(path, data).then((r) => r.data);
+export const patch = (path, data, config) => api.patch(path, data, config).then((r) => r.data);
 export const remove = (path) =>
   api.delete(path, { params: { confirmed: true } }).then((r) => r.data);
 export const errorText = (e) =>

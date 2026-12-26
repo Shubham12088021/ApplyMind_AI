@@ -103,6 +103,7 @@ export function ApplicationForm({ app, onClose, onSaved }) {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
+    setFailure("");
     try {
       const body = {
         ...data,
@@ -113,14 +114,14 @@ export function ApplicationForm({ app, onClose, onSaved }) {
       };
       for (const k of Object.keys(body)) if (body[k] === "") body[k] = null;
       const saved = app
-        ? await patch("/applications/" + app.id, body)
-        : await post("/applications", body);
+        ? await patch("/applications/" + app.id, body, { timeout: 180000 })
+        : await post("/applications", body, { timeout: 180000 });
       toast.success(app ? "Application updated" : "Application added");
       qc.invalidateQueries();
       onSaved?.(saved);
       onClose();
     } catch (e) {
-      toast.error(errorText(e));
+      setFailure(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -149,13 +150,13 @@ export function ApplicationForm({ app, onClose, onSaved }) {
           <p className="muted">Include any details you know. Missing optional fields can be added later.</p>
           {failure && <p className="failure" role="alert">{failure}</p>}
           <div className="dialog-actions quick-entry-actions">
-            <button type="button" disabled={busy} onClick={() => setManual(true)}>Enter manually</button>
+            <button type="button" disabled={busy} onClick={() => { setFailure(""); setManual(true); }}>Enter manually</button>
             <Button className="primary" busy={busy} disabled={!sentence.trim()}><Sparkles size={17} /> {busy ? "Saving..." : "Save application"}</Button>
           </div>
         </form>
       ) : (
       <form className="dialog-body" onSubmit={submit}>
-        {!app && <button type="button" onClick={() => setManual(false)}><Sparkles size={16}/> Use a sentence instead</button>}
+        {!app && <button type="button" disabled={busy} onClick={() => { setFailure(""); setManual(false); }}><Sparkles size={16}/> Use a sentence instead</button>}
         <div className="form-grid">
           {fields.map(([k, label, type]) => (
             <label key={k} className={type === "textarea" ? "wide" : ""}>
@@ -181,8 +182,9 @@ export function ApplicationForm({ app, onClose, onSaved }) {
             </label>
           ))}
         </div>
+        {failure && <p className="failure" role="alert">{failure}</p>}
         <div className="dialog-actions">
-          <button type="button" onClick={onClose}>
+          <button type="button" disabled={busy} onClick={onClose}>
             Cancel
           </button>
           <Button className="primary" busy={busy}>

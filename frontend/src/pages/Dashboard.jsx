@@ -40,13 +40,13 @@ import {
   Period,
 } from "../components/Common";
 const palette = [
-  "#7864dd",
-  "#43b7b0",
-  "#efad65",
-  "#5395dc",
-  "#6fc78f",
-  "#e47783",
-  "#a9a1d3",
+  "#087f70",
+  "#79b8a7",
+  "#e8ab59",
+  "#6489c1",
+  "#a7c875",
+  "#d88179",
+  "#a28cb9",
 ];
 const metrics = [
   ["Total applications", "total_applications", BriefcaseBusiness, "violet"],
@@ -61,6 +61,12 @@ export function Trend({ data }) {
     <div className="chart">
       <ResponsiveContainer width="100%" height={235}>
         <AreaChart data={data}>
+          <defs>
+            <linearGradient id="activity-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#16a18a" stopOpacity={.28} />
+              <stop offset="100%" stopColor="#16a18a" stopOpacity={.02} />
+            </linearGradient>
+          </defs>
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
@@ -68,13 +74,13 @@ export function Trend({ data }) {
           />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11 }}
+            tick={{ fontSize: 11, fill: "var(--muted)" }}
             tickFormatter={(s) => s.slice(5)}
             axisLine={false}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 11 }}
+            tick={{ fontSize: 11, fill: "var(--muted)" }}
             axisLine={false}
           />
           <Tooltip />
@@ -83,9 +89,9 @@ export function Trend({ data }) {
             type="monotone"
             dataKey="value"
             name="Applications"
-            stroke="#7964df"
-            fill="#7964df32"
-            strokeWidth={2}
+            stroke="var(--accent)"
+            fill="url(#activity-fill)"
+            strokeWidth={2.5}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -116,7 +122,7 @@ export function Donut({ data }) {
             ))}
           </Pie>
           <Tooltip />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} formatter={(value) => <span style={{ color: "var(--muted)" }}>{value}</span>} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -141,19 +147,19 @@ export function Bars({ data }) {
             horizontal={false}
             strokeDasharray="3 3"
           />
-          <XAxis type="number" allowDecimals={false} />
+          <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted)" }} />
           <YAxis
             dataKey="name"
             type="category"
             width={105}
-            tick={{ fontSize: 11 }}
+            tick={{ fontSize: 11, fill: "var(--muted)" }}
           />
           <Tooltip />
           <Bar
             isAnimationActive={false}
             dataKey="value"
             name="Applications"
-            fill="#7964df"
+            fill="var(--accent)"
             radius={[0, 5, 5, 0]}
           />
         </BarChart>
@@ -259,17 +265,32 @@ export function Dashboard() {
   });
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading dashboard-heading">
         <div>
-          <p className="eyebrow">YOUR CAREER OVERVIEW</p>
-          <h1>
-            Welcome back, {user.name.split(" ")[0]}{" "}
-            <span className="wave">✳</span>
-          </h1>
-          <p>Stay on top of your applications and make your next move.</p>
+          <h1>Welcome back, {user.name.split(" ")[0]}</h1>
+          <p>Here's how your job search is progressing.</p>
         </div>
         <Period value={period} onChange={setPeriod} />
       </div>
+      <section className="dashboard-hero" aria-label="Quick application entry">
+        <div className="hero-copy">
+          <span className="hero-kicker"><Sparkles size={16} /> AI-powered application tracking</span>
+          <h2>Your next opportunity<br /> starts with a sentence.</h2>
+          <p>Tell ApplyMind where you applied. It organizes the details, so you can focus on your next move.</p>
+          <div className="hero-actions">
+            <Link className="hero-action hero-primary" to="/applications?new=1"><Plus size={18} /> Log an application</Link>
+            <Link className="hero-action hero-secondary" to="/chat"><Sparkles size={17} /> Ask AI <ArrowUpRight size={15} /></Link>
+          </div>
+        </div>
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-orbit hero-orbit-outer" />
+          <div className="hero-orbit hero-orbit-inner" />
+          <div className="hero-emblem"><Sparkles size={72} strokeWidth={1.5} /></div>
+          <span className="hero-satellite satellite-one"><BriefcaseBusiness size={24} /></span>
+          <span className="hero-satellite satellite-two"><CheckCircle2 size={23} /></span>
+          <span className="hero-satellite satellite-three"><ChartNoAxesCombined size={23} /></span>
+        </div>
+      </section>
       <QueryState query={report}>
         {(d) => (
           <>
@@ -279,8 +300,8 @@ export function Dashboard() {
                   <span className={"metric-icon " + color}>
                     <Icon size={20} />
                   </span>
-                  <p>{label}</p>
                   <strong>{d[key]}</strong>
+                  <p>{label}</p>
                   <small>{period === "All time" ? "All time" : period}</small>
                 </div>
               ))}

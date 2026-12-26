@@ -397,7 +397,7 @@ export function Chat() {
               <div className="suggestions">
                 {prompts.map((p) => (
                   <button key={p} disabled={busy} onClick={() => send(p)}>
-                    <MessageSquareText size={18} />
+                    <span className="suggestion-icon"><MessageSquareText size={18} /></span>
                     <span>{p}</span>
                     <ArrowUpRight size={16} />
                   </button>
