@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from .state import State, Reference
 from ..entity_extractor import COMPANIES
-from ..intent_rules import classify, non_event
+from ..intent_rules import classify, non_event, portfolio_listing
 from ..intent_schemas import Intent as I, validate_result
 from ..message_parser import Analysis
 from ..orchestrator import META
@@ -47,6 +47,8 @@ def resolve(text, state: State, companies, live, *, selected=None):
     if latest:
         return Resolution("list applications", "latest list", limit=int(NUMBERS.get(latest[1].lower(), latest[1])))
     intent = classify(s)
+    if intent == I.LIST_APPLICATIONS and portfolio_listing(s):
+        return result
     if re.search(r"(?:how (?:should|can|do) i|tips for|prepare for|कैसे तैयारी|kaise taiyari)", s):
         result.analysis = Analysis(validate_result.validate_python({"intent":I.GENERAL_CONVERSATION}), "rules", 0)
         return result

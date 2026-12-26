@@ -281,7 +281,11 @@ class Orchestrator:
         if not apps:
             return Outcome(success=intent not in WRITES, intent=intent, action="get_all_applications", data=[], message="No matching applications.")
         if intent == I.LIST_APPLICATIONS or intent == I.SEARCH_APPLICATION and not r.requested_field:
-            return Outcome(intent=intent, action=action, data=[card(a) for a in apps], message=f"{len(apps)} matching applications.")
+            names = ", ".join(dict.fromkeys(a.company_name for a in apps[:5]))
+            noun = "application" if len(apps) == 1 else "applications"
+            extra = " See all results below." if len(apps) > 5 else ""
+            return Outcome(intent=intent, action=action, data=[card(a) for a in apps],
+                           message=f"Found {len(apps)} matching {noun} at {names}.{extra}")
         if len(apps) > 1:
             return self._wait("choose", r, text, "Which application? Reply with its displayed ID.", apps, review)
         app = apps[0]

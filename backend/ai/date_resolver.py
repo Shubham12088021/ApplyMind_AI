@@ -25,7 +25,7 @@ def resolve(text: str, today: date) -> Dates:
             return Dates(bounds=date_bounds(period, today))
     if re.search(r"last week|pich[hl]?le hafte|पिछले हफ्ते", text):
         return Dates(bounds=(monday - timedelta(days=7), monday - timedelta(days=1)))
-    if re.search(r"this week|इस हफ्ते", text):
+    if re.search(r"this week|is (?:hafte|haftay|week)|इस हफ्ते", text):
         return Dates(bounds=(monday, today))
     explicit = re.findall(r"\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2} [a-z]{3,9} \d{4}\b", text)
     days = []

@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import patch
 from backend.app.main import create_app
 from backend.ai.base_provider import Reply
+from backend.schemas import today_ist
 from datetime import datetime, timedelta, timezone
 import jwt
 
@@ -71,6 +72,48 @@ def test_one_sentence_application(database):
             assert saved["application_platform"]=="LinkedIn"
             assert client.post(base+"/applications/from-text",headers=headers,json={"message":"Delete Google"}).status_code==422
             assert len(client.get(base+"/applications",headers=headers).json())==1
+
+
+def test_weekly_application_lookup_from_sentence(database):
+    engine,_=database
+    with TestClient(create_app(engine)) as client:
+        base="/api/v1"
+        credentials={"email":"weekly@example.com","password":"local-password"}
+        client.post(base+"/auth/register",json={"name":"Weekly Test",**credentials})
+        headers={"Authorization":"Bearer "+client.post(base+"/auth/login",json=credentials).json()["access_token"]}
+        other={"email":"other-weekly@example.com","password":"local-password"}
+        client.post(base+"/auth/register",json={"name":"Other User",**other})
+        other_headers={"Authorization":"Bearer "+client.post(base+"/auth/login",json=other).json()["access_token"]}
+        today=today_ist()
+        old=client.post(base+"/applications",headers=headers,json={
+            "company_name":"Google","applied_date":str(today-timedelta(days=7))})
+        assert old.status_code==201,old.text
+        assert client.post(base+"/applications",headers=other_headers,json={
+            "company_name":"Private Company","applied_date":str(today)}).status_code==201
+        with patch("backend.app.resources.local",return_value=None):
+            saved=client.post(base+"/applications/from-text",headers=headers,json={
+                "message":"Maine Adjudo_AI me apply kiya hai - mail bheja hai usme role-> ML intern"})
+        assert saved.status_code==201,saved.text
+        assert saved.json()["job_role"]=="ML intern"
+        assert saved.json()["company_name"]=="Adjudo_AI"
+        session=client.post(base+"/chat/sessions",headers=headers,json={"title":"Weekly"}).json()["id"]
+        def chat(message):
+            response=client.post(base+"/chat/message",headers={**headers,"Idempotency-Key":message},
+                                 json={"session_id":session,"message":message})
+            assert response.status_code==200,response.text
+            return response.json()
+        with patch("backend.app.ai.local",return_value=None):
+            for query in ("Where did I apply this week?", "When did I apply at Google?",
+                          "Is hafte maine konsi company me apply kiya?", "Which companies did I apply to today?"):
+                result=chat(query)
+                assert result["success"],result
+                if query.startswith("When"):
+                    assert result["application_id"]==old.json()["id"]
+                else:
+                    assert [row["company_name"] for row in result["data"]]==["Adjudo_AI"],result
+                    assert "Adjudo_AI" in result["message"]
+            result=chat("Where did I apply last week?")
+            assert [row["company_name"] for row in result["data"]]==["Google"]
 
 def test_rag_and_isolation(database):
     engine,_=database

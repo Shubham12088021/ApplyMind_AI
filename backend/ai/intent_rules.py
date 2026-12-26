@@ -10,6 +10,18 @@ def non_event(s: str) -> bool:
     return bool(re.search(r"\b(?:if|hypothetically|agar|karunga|karungi|might|will apply|plan to|planning to|want to apply|intend to apply|going to|didn't|did not|never applied|don't|do not|not yet|haven't|have not|nahi|nahin)\b|नहीं|अगर|करूँगा|करूंगा|करूँगी|मत करो", s))
 
 
+def portfolio_listing(s: str) -> bool:
+    """Identify questions about the user's application list, not one record."""
+    return bool(re.search(
+        r"\bwhere (?:did|have) i appl(?:y|ied)\b(?!\s+(?:for|at|to)\s+\w)"
+        r"|\b(?:which|what) (?:compan(?:y|ies)|jobs?|roles?|applications?)(?: did i apply| have i applied| i applied)"
+        r"|\b(?:kaha[n]?|kidhar|konsi|kaunsi|kaun si|kin)(?:\s+(?:companies|company|jobs|roles|jagah))?"
+        r"(?:\s+(?:mein|me|par|pe|maine|main|aaj|kal))*\s+(?:apply kiya|apply kara|apply ki|apply hai)"
+        r"|(?:कहाँ|कहां|किन कंपनियों में|कौन सी कंपनियों में)\s*(?:मैंने\s*)?आवेदन किया",
+        s, re.I,
+    ))
+
+
 def classify(s: str) -> I:
     has = lambda pat: re.search(pat, s, re.I) is not None
     if non_event(s):
@@ -34,7 +46,7 @@ def classify(s: str) -> I:
         return I.SEARCH_JOB_DESCRIPTION
     if has(r"how many|kitn[ie] (?:unique |distinct )?(?:companies|applications|rejection)|highest|average|conversion|response rate|कितने|कितनी कंपन|sabse jyada stipend|selection percentage|application summary|dashboard"):
         return I.GET_ANALYTICS
-    if has(r"konsi companies|kaha apply"):
+    if portfolio_listing(s) or has(r"konsi companies|kaha apply"):
         return I.LIST_APPLICATIONS
     if has(r"\bkab\b|\bwhen\b|kitna|ya nahi\s*\?|did i|already|what was|what is my|कब|कितना|क्या मैंने|kya maine|status kya"):
         return I.SEARCH_APPLICATION

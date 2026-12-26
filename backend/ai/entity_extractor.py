@@ -48,8 +48,8 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
         if match:
             names.append(match[1].rstrip("."))
     if not names and intent == I.ADD_APPLICATION:
-        match = re.search(r"\bmaine\s+([\w&.-]+(?:\s+[\w&.-]+){0,3}?)\s+(?:mein|me)\b", text, re.I)
-        if match:
+        match = re.search(r"\bmaine\s+(?:(?:aaj|kal|parso)\s+)?([\w&.-]+(?:\s+[\w&.-]+){0,3}?)\s+(?:mein|me)\b", text, re.I)
+        if match and not re.fullmatch(r"(?:(?:do|teen|two|three|\d+|kuch|kai|multiple|ek|one)\s+)?compan(?:y|ies)", match[1], re.I):
             names.append(match[1])
     names = list({n.casefold(): n for n in names}.values())
     if len(names) == 1:
@@ -68,6 +68,15 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
         fields["job_role"] = match[1].strip()
     if intent == I.ADD_APPLICATION and "job_role" not in fields:
         match = re.search(r"\bapplied\s+(?:at|to)\s+.+?\s+(?:as|for)\s+(?:(?:an?|the)\s+)?(.{1,90}?)(?=\s+(?:in|at|on|via|with|through|today|yesterday)\b|[,;.!]|$)", text, re.I)
+        if match:
+            fields["job_role"] = match[1].strip()
+    if intent == I.ADD_APPLICATION:
+        # A clearly labeled role takes precedence over broader extracted spans.
+        match = re.search(
+            r"\b(?:job\s*role|role|position|job title)\s*(?:->|→|:|=|[-–]|(?:is|hai)\b)\s*"
+            r"([^,;.!?\n]+?)(?=\s+(?:location|stipend|salary|platform|skills|notes|today|yesterday|aaj|kal)\b|[,;.!?\n]|$)",
+            text, re.I,
+        )
         if match:
             fields["job_role"] = match[1].strip()
     for pattern, key, value in [
