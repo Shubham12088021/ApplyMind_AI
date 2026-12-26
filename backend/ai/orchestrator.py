@@ -13,7 +13,8 @@ from backend.schemas import ApplicationCreate, ApplicationUpdate, ReminderCreate
 from backend.services import Tracker
 from .action_tools import Outcome, TOOLS, WRITES, analytics, card, event_status, event_type, lookup
 from .exceptions import LLMError
-from .intent_rules import classify, non_event, company_names_request
+from .intent_rules import (classify, non_event, company_names_request, chronological_order,
+                           information_request, submission_evidence, valid_company_name, operation_text)
 from .intent_schemas import Intent as I, Interpretation, validate_result
 from .llm_service import LLMService
 from .message_parser import MessageParser
@@ -70,6 +71,8 @@ class Orchestrator:
             if self.pending and (self.pending.owner != self.tracker.user_id or self.clock() >= self.pending.deadline):
                 self.cancel()
                 return ask(intent, "The request expired. Please start it again.")
+            if self.pending and information_request(text):
+                self.cancel()
             if text in ("/applications", "/dashboard"):
                 self.cancel()
                 text = "list applications" if text == "/applications" else "dashboard"
@@ -115,14 +118,15 @@ class Orchestrator:
         return {k: v for k, v in values.items() if k not in private}
 
     def _write_issue(self, text: str, r: Interpretation):
-        s = text.casefold().replace("’", "'")
-        if (non_event(s) or re.search(r"\b(?:if|maybe|suppose|imagine|not|never|would|could|might|won't|will|how to|how do i|thinking of)\b|मत |सोच रहा", s)
+        s = re.sub(r"https?://\S+", "", operation_text(text)).casefold().replace("’", "'")
+        if (non_event(s) or information_request(s) or re.search(r"\b(?:if|maybe|suppose|imagine|not|never|would|could|might|won't|will|how to|how do i|thinking of)\b|मत |सोच रहा", s)
                 or re.search(r"[?\"“”`]|\b(?:example|translate|pretend|hypothetical|supposedly|said|says|claims)\b", s)):
             return "Please state one completed application or an explicit change."
         if r.intent == I.ADD_APPLICATION:
-            if (r.entities.applied_date and r.entities.applied_date > self.today()) or not re.search(
-                    r"\b(?:applied|submitted|sent|apply kiya|form bhara|bheji)\b|आवेदन किया|फॉर्म भरा", s):
+            if (r.entities.applied_date and r.entities.applied_date > self.today()) or not submission_evidence(s):
                 return "Only a completed submission can be saved."
+            if r.entities.company_name and not valid_company_name(r.entities.company_name):
+                return "Please provide a real company name."
         elif classify(s) != r.intent:
             return "Please explicitly name the operation and the application."
         if r.intent == I.DELETE_APPLICATION and re.search(r"\b(?:all|every|both|saari|sab|bulk)\b|सभी|सारे", s):
@@ -197,7 +201,8 @@ class Orchestrator:
             data.pop("context_reference", None)
             missing.remove("application_reference")
         elif p.stage == "company":
-            if not re.fullmatch(r"[\w\u0900-\u097f&.' -]{1,150}", answer) or classify(answer.casefold()) != I.UNKNOWN:
+            if (not re.fullmatch(r"[\w\u0900-\u097f&.' -]{1,150}", answer)
+                    or not valid_company_name(answer) or classify(answer.casefold()) != I.UNKNOWN):
                 return ask(r.intent, "Please restart with the company name and application details.")
             data["entities"]["company_name"] = answer.rstrip(".।").strip()
             missing.remove("company_name")
@@ -263,6 +268,8 @@ class Orchestrator:
                            message=f"{len(rows)} upcoming reminders.")
         if intent == I.ADD_APPLICATION:
             fields = r.entities.model_dump(exclude_none=True)
+            if not valid_company_name(fields.get("company_name") or ""):
+                return ask(intent, "Please provide a real company name.")
             fields.setdefault("applied_date", self.today())
             data = ApplicationCreate.model_validate(fields)
             if review and not confirmed:
@@ -274,6 +281,11 @@ class Orchestrator:
         if intent in WRITES and not (r.entities.company_name or r.entities.application_id or r.filters.company_name or r.filters.application_id):
             return ask(intent, "Which application ID should be changed?")
         apps = lookup(tracker, r, text)
+        order = chronological_order(text) if intent == I.LIST_APPLICATIONS else None
+        if order and apps:
+            app = (min if order == "earliest" else max)(apps, key=lambda row: (row.applied_date, row.id))
+            return Outcome(intent=intent, action=action, application_id=app.id, data=[card(app)],
+                           message=f"Your {order} recorded application was at {app.company_name} on {app.applied_date}.")
         if intent == I.LIST_APPLICATIONS and company_names_request(text):
             names = {}
             for app in apps:

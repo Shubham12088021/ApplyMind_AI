@@ -71,6 +71,10 @@ def test_one_sentence_application(database):
             assert float(saved["stipend"])==35000
             assert saved["application_platform"]=="LinkedIn"
             assert client.post(base+"/applications/from-text",headers=headers,json={"message":"Delete Google"}).status_code==422
+            assert client.post(base+"/applications/from-text",headers=headers,json={
+                "message":"sabse pehle kis company me apply kiya tha"}).status_code==422
+            assert client.post(base+"/applications/from-text",headers=headers,json={
+                "message":"Google ka rejection aa gaya kya"}).status_code==422
             assert len(client.get(base+"/applications",headers=headers).json())==1
 
 

@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from backend.db.models import Status
+from .intent_rules import valid_company_name, operation_text
 from .intent_schemas import Intent as I
 
 # Common aliases help the offline path; the model can supply any verbatim name.
@@ -33,11 +34,15 @@ def amount(value: str, annual: bool = False) -> Decimal:
 
 
 def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | None]:
+    full_text = text
+    if intent == I.ADD_APPLICATION:
+        text = operation_text(text)
     fields = dict(spans)
     filters = {}
     names = [m.group() for m in re.finditer(r"(?<!\w)(?:" + COMPANIES + r")(?!\w)", text, re.I)]
     if "company_name" in fields:
-        names.extend(fields.pop("company_name"))
+        names.extend(name for name in fields.pop("company_name") if intent != I.ADD_APPLICATION or
+                     re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", text, re.I))
     if intent == I.ADD_APPLICATION:
         # Accept both free-form submissions and explicitly labeled company names.
         for pattern in (
@@ -48,21 +53,39 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
         ):
             for match in re.finditer(pattern, text, re.I | re.M):
                 name = match[1].strip().rstrip(".")
-                if name and not re.fullmatch(r"(?:(?:do|teen|two|three|\d+|kuch|kai|ek|one)\s+)?compan(?:y|ies)", name, re.I):
+                if valid_company_name(name):
                     names.append(name)
     listing = re.search(r"(?:maine\s+|मैंने\s+|applied (?:to|at)\s+)(.+?(?:\s+(?:aur|and|और)\s+).+?)(?:\s+(?:mein|me|में)\b|[.!?।]|$)", text, re.I)
     if listing:
         parts = re.split(r"\s*,\s*|\s+(?:and|aur|और)\s+", listing[1], flags=re.I)
         if all(re.fullmatch(r"[\w&.\-\u0900-\u097f]+(?: [\w&.\-\u0900-\u097f]+){0,3}", part) for part in parts):
             names.extend(parts)
-    if not names:
-        match = re.search(r"(?:applied (?:at|to)|apply (?:at|to))\s+([A-Z][\w&.-]*(?: [A-Z][\w&.-]*)*)", text)
-        if match:
+    if not names and intent in (I.ADD_APPLICATION, I.SEARCH_APPLICATION):
+        match = re.search(
+            r"\b(?:(?:applied|apply)\s+(?:at|to)|(?:sent|submitted|emailed)\s+(?:my\s+)?"
+            r"(?:cv|r[eé]sum[eé]|application)(?:\s+over)?\s+to)\s+([\w&.-]+(?:[ \t]+[\w&.-]+){0,5}?)"
+            r"(?=\s+(?:as|for|in|on|via|with|through|today|yesterday|this|last|first|recently|"
+            r"location|role|stipend|salary|platform|notes|based|and|or)\b|[,;.!?\n]|$)",
+            text, re.I,
+        )
+        if match and valid_company_name(match[1]):
             names.append(match[1].rstrip("."))
-    if not names and intent == I.ADD_APPLICATION:
+    if intent == I.ADD_APPLICATION:
+        match = re.search(
+            r"\bapplied\s+for\s+(?:(?:an?|the)\s+)?([^,;.!?\n]+?)\s+at\s+"
+            r"([\w&.-]+(?:[ \t]+[\w&.-]+){0,5}?)(?=\s+(?:in|on|via|with|through|today|yesterday|"
+            r"location|role|stipend|salary|platform|notes)\b|[,;.!?\n]|$)",
+            text, re.I,
+        )
+        if match and valid_company_name(match[2]):
+            names.append(match[2])
+            fields["job_role"] = match[1].strip()
+    if not names and intent in (I.ADD_APPLICATION, I.SEARCH_APPLICATION):
         match = re.search(r"\bmaine\s+(?:(?:aaj|kal|parso)\s+)?([\w&.-]+(?:\s+[\w&.-]+){0,3}?)\s+(?:mein|me)\b", text, re.I)
-        if match and not re.fullmatch(r"(?:(?:do|teen|two|three|\d+|kuch|kai|multiple|ek|one)\s+)?compan(?:y|ies)", match[1], re.I):
+        if match and valid_company_name(match[1]):
             names.append(match[1])
+    if intent == I.ADD_APPLICATION:
+        names = [name for name in names if valid_company_name(name)]
     names = list({n.casefold(): n for n in names}.values())
     if len(names) == 1:
         fields["company_name"] = names[0]
@@ -74,6 +97,14 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
     }.items():
         if match := re.search(pattern, text, re.I):
             fields[key] = match[0].rstrip(".,;")
+    if intent == I.ADD_APPLICATION:
+        if "application_platform" not in fields and re.search(
+                r"\b(?:via email|email se|mail bheja|emailed my (?:cv|resume))\b", text, re.I):
+            fields["application_platform"] = "Email"
+        if match := re.search(
+                r"\blocation\s*(?:[:=]|-\s*>|→|is\b|hai\b)\s*([^,;.!?\n]+?)"
+                r"(?=\s+(?:role|stipend|salary|platform|skills|notes)\b|[,;.!?\n]|$)", text, re.I):
+            fields["location"] = match[1].strip()
     if match := re.search(r"(?:application\s*(?:id\s*)?#?\s*|#)(\d+)\b", text, re.I):
         fields["application_id"] = int(match[1])
     if match := re.search(r"\b(?:mein|me)\s+(.{1,90}?)\s+(?:ke liye|ka form bhara)", text, re.I):
@@ -90,7 +121,7 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
         # A clearly labeled role takes precedence over broader extracted spans.
         match = re.search(
             r"\b(?:job\s*role|role|position|job title)\s*(?:->|→|:|=|[-–]|(?:is|hai)\b)\s*"
-            r"([^,;.!?\n]+?)(?=\s+(?:location|stipend|salary|platform|skills|notes|today|yesterday|aaj|kal)\b|[,;.!?\n]|$)",
+            r"([^,;.!?\n]+?)(?=\s+(?:location|stipend|salary|platform|skills|notes|today|yesterday|aaj|kal|company(?: name)?)\b|[,;.!?\n]|$)",
             text, re.I,
         )
         if match:
@@ -105,13 +136,29 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
     ]:
         if re.search(pattern, text, re.I):
             fields[key] = value
-    if match := re.search(r"\b(?:notes?|नोट)\s*:\s*(.+)", text, re.I):
-        fields["notes"] = match[1]
-    if match := re.search(r"job description\s*:\s*(.+)", text, re.I):
-        fields["job_description"] = match[1]
+    detail_fields = {
+        "note": "notes", "notes": "notes", "नोट": "notes", "job description": "job_description",
+        "interview feedback": "interview_feedback", "responsibilities": "responsibilities",
+        "eligibility criteria": "eligibility_criteria",
+    }
+    details = list(re.finditer(
+        r"\b(notes?|नोट|job description|interview feedback|responsibilities|eligibility criteria)\s*[:=]\s*",
+        full_text, re.I,
+    ))
+    for index, match in enumerate(details):
+        end = details[index + 1].start() if index + 1 < len(details) else len(full_text)
+        value = full_text[match.end():end].strip().rstrip(",;").strip()
+        if value:
+            fields[detail_fields[match[1].casefold()]] = value
     skills = re.findall(r"(?<!\w)(?:Python|FastAPI|React|Java|SQL|LangChain|RAG|computer vision)(?!\w)", text, re.I)
     if skills and (intent == I.SEARCH_JOB_DESCRIPTION or re.search(r"skills|require", text, re.I)):
         fields["required_skills"] = list(dict.fromkeys(skills + fields.get("required_skills", [])))
+    if intent == I.ADD_APPLICATION and (match := re.search(
+            r"\b(?:required )?skills\s*[:=]\s*([^\n;]+?)(?=\s+(?:notes?|job description|responsibilities|"
+            r"eligibility criteria|interview feedback|location|platform|stipend|salary)\s*[:=]|[\n;]|$)",
+            text, re.I)):
+        explicit_skills = [skill.strip().rstrip(".") for skill in match[1].split(",") if skill.strip()]
+        fields["required_skills"] = list(dict.fromkeys(explicit_skills))
     if intent == I.UPDATE_STATUS:
         for status in sorted(Status, key=lambda x: -len(x.value)):
             if status.value.casefold() in text.casefold():
@@ -171,7 +218,8 @@ def extract(text: str, intent: I, spans: dict) -> tuple[dict, dict, list, str | 
     if intent == I.SEARCH_APPLICATION:
         for pattern, key in [(r"stipend|स्टाइपेंड", "stipend"), (r"salary|वेतन", "salary_lpa"),
                              (r"interview|इंटरव्यू", "interview_date"), (r"assessment|\boa\b", "assessment_date"),
-                             (r"location", "location"), (r"status", "application_status"), (r"kab|when|कब", "applied_date")]:
+                             (r"location", "location"), (r"status|reject|shortlist|offer|rejection|स्थिति", "application_status"),
+                             (r"role|job title|position|भूमिका", "job_role"), (r"kab|when|कब", "applied_date")]:
             if re.search(pattern, text, re.I):
                 requested = key
                 break

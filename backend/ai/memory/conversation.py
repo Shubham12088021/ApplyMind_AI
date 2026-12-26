@@ -12,7 +12,7 @@ from backend.schemas import ApplicationFilter
 from ..action_tools import Outcome, card
 from ..config import Settings
 from ..exceptions import LLMError
-from ..intent_rules import classify
+from ..intent_rules import classify, information_request, valid_company_name
 from ..intent_schemas import Intent as I, validate_result
 from ..orchestrator import META, NO, YES, Orchestrator, ask
 from .context import career_messages, history_query, summarize
@@ -94,13 +94,13 @@ class Conversation:
             correction = re.fullmatch(r"(?:actually[, ]+|/correct\s+)(company|role|location)(?: is| to)?\s+([\w&.' -]{1,120})", text, re.I)
             status_answer = pending and pending.stage == "status_value" and any(
                 status.casefold() == text.casefold().rstrip(".।") for status in Status)
-            new_request = classify(text) != I.UNKNOWN and not status_answer
+            new_request = (classify(text) != I.UNKNOWN or information_request(text)) and not status_answer
             if pending and new_request and not correction and self.router.clock() < pending.deadline:
                 self.cancel()
                 pending = None
             clarification = self.reference_question
             if clarification and text.casefold() not in NO and not text.startswith("/") and (
-                    text.isdecimal() or classify(text) == I.UNKNOWN):
+                    text.isdecimal() or (classify(text) == I.UNKNOWN and not information_request(text))):
                 self.reference_question = None
                 if self.router.clock() >= clarification.deadline:
                     plan = Resolution(text, "expired", question="The request expired. Please start it again.")
@@ -110,7 +110,8 @@ class Conversation:
                     ids = list(db.scalars(select(Application.id).where(Application.user_id == owner, match).limit(2)))
                     if len(ids) == 1:
                         ref = reference(db, owner, ids[0])
-                        plan = resolve(clarification.original, state, (), lambda r:live(db,owner,r), selected=ref)
+                        plan = resolve(clarification.original, state, (), lambda r:live(db,owner,r),
+                                       selected=ref, reference_date=self.router.today())
                     else:
                         self.reference_question = clarification
                         plan = Resolution(text, "reference answer", question="Please enter one current application ID.")
@@ -121,7 +122,7 @@ class Conversation:
             else:
                 self.reference_question = None
                 companies = db.scalars(select(Application.company_name).where(Application.user_id == owner).distinct())
-                plan = resolve(text, state, companies, lambda ref: live(db, owner, ref))
+                plan = resolve(text, state, companies, lambda ref: live(db, owner, ref), reference_date=self.router.today())
                 if changed and plan.method in ("active", "display order", "previous company"):
                     plan.question = "Another window changed this conversation. Please specify the application ID."
             query = history_query(row.id, state.floor).order_by(ChatMessage.id.desc()).limit(self.settings.memory_window_size)
@@ -134,6 +135,8 @@ class Conversation:
         value = match[2].strip().rstrip(".")
         if not value.strip():
             return ask(p.result.intent, "Enter a nonempty corrected value, or /cancel.")
+        if key == "company_name" and not valid_company_name(value):
+            return ask(p.result.intent, "Please provide a real company name.")
         data = p.result.model_dump(exclude_none=True)
         resolved = {key}
         if p.result.intent == I.ADD_APPLICATION:
@@ -267,6 +270,23 @@ class Conversation:
                 key: outcome.parameters[key].isoformat()
                 for key in ("date_from", "date_to") if outcome.parameters.get(key) is not None
             }
+            state.active = state.previous = None
+            state.ordered = []
+            state.listed_companies = []
+            state.listed_company_dates = {}
+        elif outcome.success and isinstance(outcome.data, dict) and set(outcome.data) == {"company_names"}:
+            state.listed_companies = outcome.data["company_names"]
+            state.listed_company_dates = {}
+            if plan.analysis:
+                values = plan.analysis.result.filters.model_dump(mode="json", exclude_none=True)
+                state.listed_company_dates = {key: values[key] for key in ("applied_date", "date_from", "date_to") if key in values}
+            state.active = state.previous = None
+            state.ordered = []
+            return
+        elif (plan.method != "company list order" and outcome.success and
+              (outcome.application_id or outcome.action in ("get_all_applications", "semantic_search", "rag_answer"))):
+            state.listed_companies = []
+            state.listed_company_dates = {}
         if outcome.action in ("semantic_search", "rag_answer"):
             state.ordered = [reference(db, owner, ident) for ident in dict.fromkeys(item["application_id"] for item in outcome.data)]
             state.previous = state.active
@@ -283,7 +303,7 @@ class Conversation:
         if outcome.action == "get_all_applications" and isinstance(outcome.data, list) or (
                 self.router.pending and self.router.pending.stage == "choose" and isinstance(outcome.data, list)):
             refs = [reference(db, owner, item["id"]) for item in outcome.data if isinstance(item, dict) and "company_name" in item]
-            if plan.method not in ("display order", "previous company", "active"):
+            if plan.method not in ("display order", "previous company", "active", "company list order"):
                 state.ordered = refs
             if len(refs) != 1:
                 state.active = None

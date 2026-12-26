@@ -110,6 +110,11 @@ test("real backend workspace and responsive pages", async ({ page }) => {
   const namesReply = page.locator(".assistant-result").last();
   await expect(namesReply.getByRole("listitem")).toHaveText(["Amazon", "Google"]);
   await expect(namesReply.locator(".response-card")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "Message ApplyMind" }).fill("sabse pehle kis company me apply kiya tha");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator(".assistant-result")).toHaveCount(5, { timeout: 25000 });
+  await expect(page.locator(".assistant-result").last()).toContainText("earliest recorded application was at Google");
+  await expect(page.locator(".assistant-result").last()).not.toContainText("Application save ho gayi");
   await page.screenshot({
     path: "test-results/chat-desktop.png",
     fullPage: true,

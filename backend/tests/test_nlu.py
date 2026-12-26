@@ -26,10 +26,6 @@ from scripts.evaluate_nlu import REFERENCE, corpus, pairs, scored_slots
 def test_offline_corpus(row):
     r = MessageParser().analyze(row["text"], REFERENCE).result
     assert validate_result.validate_json(r.model_dump_json()) == r
-    # Two contextual submissions require the provider. Offline behavior is to ask.
-    if row["id"] in ("English-15", "Hinglish-19"):
-        assert r.intent == Intent.UNKNOWN and r.requires_clarification
-        return
     assert r.intent == row["intent"]
     assert pairs(scored_slots(r)) == pairs(row["slots"])
     assert r.requires_clarification == row["clarify"]
@@ -76,6 +72,55 @@ def test_informal_application_details(text):
     assert result.entities.company_name.casefold() == "cars24"
     assert result.entities.job_role == "data science"
     assert result.entities.stipend == 40000
+
+
+@pytest.mark.parametrize("message,company,role", [
+    ("Today, I applied to ION Group as ML Intern", "ION Group", "ML Intern"),
+    ("I applied for a Data Scientist at ION Group today", "ION Group", "Data Scientist"),
+    ("Maine Adjudo_AI me apply kiya hai - mail bheja hai usme role-> ML intern", "Adjudo_AI", "ML intern"),
+    ("I already applied to cars24 as Data Analyst", "cars24", "Data Analyst"),
+])
+def test_completed_submissions_with_new_company_names(message, company, role):
+    result = MessageParser().analyze(message, REFERENCE).result
+    assert result.intent == Intent.ADD_APPLICATION and not result.requires_clarification
+    assert (result.entities.company_name, result.entities.job_role) == (company, role)
+
+
+def test_application_details_do_not_change_intent_or_company():
+    result = MessageParser().analyze(
+        "I applied to CARS24 as Data Scientist today. Skills: C++, Docker, PyTorch; "
+        "Location: Noida, job description: What you will do at Google. "
+        "Responsibilities: Build models. Eligibility criteria: Python experience. Notes: Ask when the interview is?",
+        REFERENCE,
+    ).result
+    assert result.intent == Intent.ADD_APPLICATION and not result.requires_clarification
+    assert result.entities.company_name == "CARS24"
+    assert result.entities.job_role == "Data Scientist"
+    assert result.entities.location == "Noida"
+    assert result.entities.required_skills == ["C++", "Docker", "PyTorch"]
+    assert result.entities.job_description == "What you will do at Google."
+    assert result.entities.responsibilities == "Build models."
+    assert result.entities.eligibility_criteria == "Python experience."
+    assert result.entities.notes == "Ask when the interview is?"
+
+
+@pytest.mark.parametrize("message", [
+    "sabse pehle kis company me apply kiya tha", "Which company did I apply to first",
+    "Google ka rejection aa gaya kya", "Was I rejected by Google", "क्या मैंने गूगल में आवेदन किया",
+])
+def test_form_intent_hint_cannot_force_query_to_add(message):
+    result = MessageParser().analyze(message, REFERENCE, intent_hint=Intent.ADD_APPLICATION).result
+    assert result.intent not in (Intent.ADD_APPLICATION, Intent.UPDATE_APPLICATION, Intent.UPDATE_STATUS)
+
+
+def test_model_cannot_override_read_query_with_application_creation():
+    provider = Mock()
+    provider.chat.return_value = reply({"intent":"ADD_APPLICATION","spans":[
+        {"field":"company_name", "text":"CARS24"},
+    ]})
+    result = MessageParser(provider).analyze("Did I apply to CARS24", REFERENCE, force_model=True).result
+    assert result.intent == Intent.SEARCH_APPLICATION
+    assert result.entities.company_name == "CARS24"
 
 
 def test_contact_details_salary_work_mode_and_notes():
@@ -139,7 +184,7 @@ def test_downtime_and_blocked_cases():
     provider = Mock()
     provider.chat.side_effect = LLMError("timeout")
     parser = MessageParser(provider)
-    trace = parser.analyze("I sent my resume to North Star", REFERENCE)
+    trace = parser.analyze("I sent North Star my resume", REFERENCE)
     assert trace.result.requires_clarification and provider.chat.call_count == 1
     for s in ["I will apply to Adobe", "Agar main apply karu toh?", "I did not apply to Google"]:
         assert parser.analyze(s, REFERENCE, force_model=True).result.intent == Intent.UNKNOWN

@@ -259,7 +259,7 @@ def test_model_proposal_needs_review(chat):
     provider = Mock()
     chat.parser.provider = provider
     provider.chat.return_value = Reply('{"intent":"ADD_APPLICATION","spans":[{"field":"company_name","text":"North Star"}]}', .1, 3, 8)
-    out = chat.handle("I sent my resume to North Star yesterday.")
+    out = chat.handle("I sent North Star my resume yesterday.")
     assert out.requires_clarification and not chat.tracker.get_all_applications()
     assert chat.handle("Confirm").data["company_name"] == "North Star"
     assert not chat.handle("Confirm").success

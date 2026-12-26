@@ -20,6 +20,8 @@ class State(BaseModel):
     last_intent: str | None = None
     last_requested_field: str | None = None
     company_count_filters: dict[str, str] | None = None
+    listed_companies: list[str] = Field(default_factory=list)
+    listed_company_dates: dict[str, str] = Field(default_factory=dict)
 
 
 # Omit whole turns for credential-shaped input, including labels with freeform values.

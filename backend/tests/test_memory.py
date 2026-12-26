@@ -119,6 +119,90 @@ def test_company_count_followup_preserves_date_and_owner(chat, tracker, database
     assert chat.handle("name them").requires_clarification
 
 
+@pytest.mark.parametrize("phrase,expected", [
+    ("sabse pehle kis company me apply kiya tha", "Adobe"),
+    ("maine sabse pahle kaha apply kiya", "Adobe"),
+    ("Which company did I apply to first", "Adobe"),
+    ("What was my earliest application?", "Adobe"),
+    ("सबसे पहले किस कंपनी में आवेदन किया था", "Adobe"),
+    ("first application", "Adobe"),
+    ("where did I apply last?", "Google"),
+    ("which company did I apply to last", "Google"),
+    ("What was my latest application", "Google"),
+    ("sabse last kis company me apply kiya tha", "Google"),
+    ("most recent application", "Google"),
+])
+def test_chronological_application_queries_are_read_only(chat, tracker, phrase, expected):
+    assert chat.handle("name all companies which i applied").data == {"company_names": ["Adobe", "Amazon", "Google"]}
+    before = [row.model_dump_json() for row in tracker.get_all_applications()]
+    result = chat.handle(phrase)
+    assert result.success and result.action == "get_all_applications"
+    assert len(result.data) == 1 and result.data[0]["company_name"] == expected
+    assert expected in result.message
+    assert chat.handle("role kya hai").data == {"job_role": "Intern"}
+    assert [row.model_dump_json() for row in tracker.get_all_applications()] == before
+
+
+@pytest.mark.parametrize("phrase", [
+    "kis company me apply kiya tha", "kaha apply kiya tha", "kya maine Google me apply kiya",
+    "Google ka rejection aa gaya kya", "Was I rejected by Google", "Did I apply to google",
+    "did I delete the Google application", "When was my Google interview scheduled",
+    "Has Google shortlisted me", "Google ka status kya hai", "Google role",
+    "किस कंपनी में आवेदन किया था", "क्या मैंने गूगल में आवेदन किया", "Google se offer aaya kya",
+    "What is my stipend at Google", "Which jobs require Python",
+    "Who did I send my resume to", "My friend applied to Google", "Usne CARS24 me apply kiya",
+    "Mere dost ne CARS24 me apply kiya", "उसने गूगल में आवेदन किया",
+    "I will apply to Google", "क्या मुझे गूगल में आवेदन करना चाहिए",
+])
+def test_questions_and_third_party_statements_never_mutate_records(chat, tracker, phrase):
+    before = [row.model_dump_json() for row in tracker.get_all_applications()]
+    histories = [tracker.get_application_history(row.id) for row in tracker.get_all_applications()]
+    result = chat.handle(phrase)
+    assert result.action not in {"create_application", "update_application", "update_application_status", "delete_application", "create_reminder"}
+    assert not chat.router.pending or chat.router.pending.result.intent not in (
+        "ADD_APPLICATION", "UPDATE_APPLICATION", "UPDATE_STATUS", "DELETE_APPLICATION", "ADD_REMINDER")
+    assert [row.model_dump_json() for row in tracker.get_all_applications()] == before
+    assert [tracker.get_application_history(row.id) for row in tracker.get_all_applications()] == histories
+
+
+def test_chronological_query_cancels_pending_application(chat, tracker):
+    assert chat.handle("Aaj maine apply kiya").requires_clarification
+    result = chat.handle("sabse pehle kis company me apply kiya tha")
+    assert result.data[0]["company_name"] == "Adobe"
+    assert not chat.router.pending
+    assert len(tracker.get_all_applications()) == 3
+    assert not chat.handle("yes").success
+
+
+def test_chronological_same_day_and_user_isolation(chat, tracker, database):
+    engine, _ = database
+    other = create_user(engine, dict(name="Other", email="chronology-other@example.org", password="test-password-123"))
+    Tracker(engine, other.id).create_application({"company_name": "Private", "applied_date": date(2025, 1, 1)})
+    tracker.create_application({"company_name": "Same Day Later", "applied_date": date(2026, 1, 3)})
+    assert chat.handle("first application").data[0]["company_name"] == "Adobe"
+    assert chat.handle("latest application").data[0]["company_name"] == "Same Day Later"
+
+
+def test_company_name_list_references_are_safe(chat, tracker):
+    chat.handle("Google ka stipend kitna hai")
+    chat.handle("name all companies which i applied")
+    assert chat.handle("Uski location Bangalore kar do").requires_clarification
+    assert tracker.get_application_by_id(1).location == "Pune"
+    assert chat.handle("first one").data[0]["company_name"] == "Adobe"
+    assert chat.handle("second one").data[0]["company_name"] == "Amazon"
+    chat.handle("name all companies which i applied")
+    assert chat.handle("pehli wali ka status shortlisted kar do").requires_clarification
+    assert all(row.application_status == "Applied" for row in tracker.get_all_applications())
+
+
+def test_unfamiliar_saved_company_lookup_without_model(chat, tracker):
+    tracker.create_application({"company_name": "CARS24", "applied_date": date(2026, 1, 3)})
+    result = chat.handle("CARS24 me apply kiya tha ya nahi")
+    assert result.success and result.data[0]["company_name"] == "CARS24"
+    assert chat.handle("Did I apply to CARS24 on 2026-01-02").data == []
+    assert chat.handle("CARS24 ka rejection aa gaya kya").data == {"application_status": "Applied"}
+
+
 def test_topic_preserved_when_offline(chat):
     chat.handle("Google ka stipend kitna hai?")
     assert chat.handle("Explain a cover letter").error == "offline"

@@ -2,9 +2,11 @@
 import re
 from dataclasses import dataclass
 
+from backend.schemas import today_ist
+from ..date_resolver import resolve as resolve_dates
 from .state import State, Reference
 from ..entity_extractor import COMPANIES
-from ..intent_rules import classify, non_event, portfolio_listing
+from ..intent_rules import classify, non_event, portfolio_listing, information_request
 from ..intent_schemas import Intent as I, validate_result
 from ..message_parser import Analysis
 from ..orchestrator import META
@@ -17,8 +19,8 @@ PRONOUN = r"(?<!\w)(?:its|it|that (?:one|application|company)|uska|uski|uske|usm
 FIELDS = (
     (r"stipend|स्टाइपेंड|वजीफा", "stipend"), (r"salary|वेतन", "salary_lpa"),
     (r"location|located|where|स्थान|लोकेशन|कहाँ|कहां", "location"),
-    (r"status|स्थिति|स्टेटस", "application_status"), (r"interview|इंटरव्यू|साक्षात्कार", "interview_date"),
-    (r"assessment|\boa\b", "assessment_date"), (r"role|भूमिका", "job_role"),
+    (r"status|reject|shortlist|offer|स्थिति|स्टेटस", "application_status"), (r"interview|इंटरव्यू|साक्षात्कार", "interview_date"),
+    (r"assessment|\boa\b", "assessment_date"), (r"role|job title|position|भूमिका", "job_role"),
     (r"when|kab|कब|applied date|application date", "applied_date"),
 )
 QUERY = r"[?？]|what|where|when|which|tell|show|kitna|kya|kab|batao|dikhao|क्या|कब|कितन|बताओ|दिखाओ"
@@ -38,7 +40,7 @@ class Resolution:
     explicit: bool = False
 
 
-def resolve(text, state: State, companies, live, *, selected=None):
+def resolve(text, state: State, companies, live, *, selected=None, reference_date=None):
     s = text.casefold()
     result = Resolution(text)
     if not text or len(text) > 2000 or META.search(text) or non_event(s):
@@ -75,8 +77,21 @@ def resolve(text, state: State, companies, live, *, selected=None):
     if ordinal == 3 and re.search(r"\blast\s+\d+|\blast (?:week|month|year)", s):
         ordinal = None
     step = re.search(r"\b(next|previous|agli|pichli)\b(?!\s+(?:week|month|year))|अगली|पिछली", s)
-    query = bool(re.search(QUERY, s))
-    write = bool(re.search(CHANGE, s))
+    query = bool(re.search(QUERY, s)) or information_request(s) or bool(
+        field and intent == I.UNKNOWN and (named or re.fullmatch(r"[\w ]{1,40}", s) and
+        any(re.fullmatch(pattern, s) for pattern, _ in FIELDS)))
+    write = bool(re.search(CHANGE, s)) and not information_request(s)
+    if state.listed_companies and ordinal is not None and not named and not id_match and not step:
+        if write:
+            return Resolution(text, "company list order", question="Please specify the application ID before changing a record.")
+        index = len(state.listed_companies) - 1 if ordinal == 3 else ordinal
+        if not 0 <= index < len(state.listed_companies):
+            return Resolution(text, "company list order", question="Which company from the list do you mean?")
+        analysis = Analysis(validate_result.validate_python({
+            "intent": I.SEARCH_APPLICATION, "entities": {"company_name": state.listed_companies[index]},
+            "filters": state.listed_company_dates, "requested_field": field,
+        }), "rules", 0)
+        return Resolution(text, "company list order", analysis=analysis)
     # An unfamiliar explicit company must never be interpreted as the previous one.
     named_phrase = re.search(r"\b(?:at|for company|for the company)\s+([\w&.-]+(?:\s+[A-Z][\w&.-]*)*)", text, re.I)
     prefix = re.match(r"^([\w&.-]+(?: [\w&.-]+){0,3}?)\s+(?:ka|ki|mein|का|की|में)\s+", text, re.I)
@@ -147,6 +162,20 @@ def resolve(text, state: State, companies, live, *, selected=None):
         kind = I.GET_APPLICATION_HISTORY
     elif pronoun or ordinal is not None or step or previous or about or (query and field and intent != I.LIST_APPLICATIONS):
         kind = I.SEARCH_APPLICATION
+    elif intent == I.SEARCH_APPLICATION and (named or id_match):
+        dates = resolve_dates(text, reference_date or today_ist())
+        if dates.question:
+            result.question = dates.question
+            return result
+        filters = {}
+        if dates.day:
+            filters["applied_date"] = dates.day
+        elif dates.bounds:
+            filters["date_from"], filters["date_to"] = dates.bounds
+        result.analysis = Analysis(validate_result.validate_python({
+            "intent": I.SEARCH_APPLICATION, "entities": bindings, "filters": filters,
+        }), "rules", 0)
+        return result
     else:
         return result
     result.analysis = Analysis(validate_result.validate_python(dict(intent=kind, entities=bindings,

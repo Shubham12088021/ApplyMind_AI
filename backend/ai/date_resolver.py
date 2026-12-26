@@ -19,14 +19,20 @@ def resolve(text: str, today: date) -> Dates:
     for pattern, period in [
         (r"last 30 days|पिछले 30 दिन", "last_30_days"), (r"last 7 days|पिछले 7 दिन", "last_7_days"),
         (r"last month|previous month|pich[hl]?le mahine|पिछले महीने", "previous_month"),
-        (r"this month|is month|इस महीने", "this_month"),
+        (r"this month|iss? (?:month|mahine)|इस महीने", "this_month"),
     ]:
         if re.search(pattern, text):
             return Dates(bounds=date_bounds(period, today))
-    if re.search(r"last week|pich[hl]?le hafte|पिछले हफ्ते", text):
+    if re.search(r"last week|pich[hl]?le (?:hafte|week)|पिछले हफ्ते", text):
         return Dates(bounds=(monday - timedelta(days=7), monday - timedelta(days=1)))
-    if re.search(r"this week|is (?:hafte|haftay|week)|इस हफ्ते", text):
+    if re.search(r"this week|iss? (?:hafte|haftay|week)|इस हफ्ते", text):
         return Dates(bounds=(monday, today))
+    if re.search(r"last year|previous year|pich[hl]?le saal|पिछले साल", text):
+        return Dates(bounds=(date(today.year - 1, 1, 1), date(today.year - 1, 12, 31)))
+    if re.search(r"this year|iss? saal|इस साल", text):
+        return Dates(bounds=(date(today.year, 1, 1), today))
+    if match := re.search(r"\b(?:last|past)\s+([1-9]\d{0,2})\s+days\b", text):
+        return Dates(bounds=(today - timedelta(days=int(match[1]) - 1), today))
     explicit = re.findall(r"\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2} [a-z]{3,9} \d{4}\b", text)
     days = []
     for token in explicit:

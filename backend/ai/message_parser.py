@@ -11,9 +11,11 @@ from .base_provider import BaseLLMProvider, Message
 from .date_resolver import resolve
 from .entity_extractor import extract
 from .exceptions import InvalidResponse, LLMError
-from .intent_rules import classify, non_event
+from .intent_rules import classify, non_event, information_request, valid_company_name, operation_text, submission_evidence
 from .intent_schemas import Draft, Intent as I, Interpretation, validate_result
 from .prompts import NLU_PROMPT
+
+WRITE_INTENTS = {I.ADD_APPLICATION, I.UPDATE_APPLICATION, I.UPDATE_STATUS, I.DELETE_APPLICATION, I.ADD_REMINDER}
 
 
 @dataclass
@@ -35,6 +37,11 @@ def grounded(draft: Draft, text: str) -> dict:
         if not match or not span.text.strip():
             raise ValueError("A model entity lacks verbatim evidence")
         key, value = span.field, match[0]
+        if key == "company_name" and not valid_company_name(value):
+            raise ValueError("The proposed company name is a question or placeholder")
+        if (key == "company_name" and draft.intent == I.ADD_APPLICATION and
+                not re.search(r"(?<!\w)" + re.escape(value) + r"(?!\w)", operation_text(text), re.I)):
+            raise ValueError("The proposed company name occurs only in free-text details")
         if re.fullmatch(r"maine|main|aaj|kal|uska|uski|its|apply|application|company|(?:do |two )?companies|stipend|resume|résumé|today|yesterday|मैंने|आज|कल", value, re.I):
             raise ValueError("The quoted phrase does not identify the proposed field")
         if key == "work_mode" and not re.search(r"wfh|wfo|remote|hybrid|onsite|office|home|हाइब्रिड|ऑफिस|घर", value, re.I):
@@ -57,7 +64,7 @@ def interpret(text: str, intent: I, spans: dict, today: date):
     if intent == I.GENERAL_CONVERSATION:
         return validate_result.validate_python({"intent": intent})
     fields, filters, companies, requested = extract(text, intent, spans)
-    dates = resolve(text, today)
+    dates = resolve(operation_text(text) if intent == I.ADD_APPLICATION else text, today)
     question = dates.question
     missing = []
     context = bool(re.search(r"\b(?:uska|uski|uske|its|that one)\b|उसका|उसकी|उसके", text, re.I))
@@ -124,7 +131,11 @@ class MessageParser:
         start = perf_counter()
         text = message.strip()
         reference = reference or today_ist()
-        intent = (intent_hint or classify(text.casefold())) if text else I.UNKNOWN
+        rule_intent = classify(text.casefold()) if text else I.UNKNOWN
+        intent = intent_hint or rule_intent
+        question = information_request(text)
+        if question and intent in WRITE_INTENTS:
+            intent = rule_intent if rule_intent not in WRITE_INTENTS else I.UNKNOWN
         spans, errors, raw, method = {}, [], None, "rules"
         calls = valid_drafts = 0
         blocked = not text or len(text) > 2000 or non_event(text.casefold())
@@ -163,6 +174,13 @@ class MessageParser:
                         break
                 if method == "rules":
                     method = "rules-fallback"
+        if intent in WRITE_INTENTS and question:
+            # A model or a form hint must never turn a read request into a write.
+            intent = rule_intent if rule_intent not in WRITE_INTENTS else I.UNKNOWN
+            spans = {}
+        if intent == I.ADD_APPLICATION and not submission_evidence(text):
+            intent = I.UNKNOWN
+            spans = {}
         try:
             result = interpret(text, intent, spans, reference)
         except (ValidationError, ValueError, ArithmeticError) as exc:
